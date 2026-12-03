@@ -1448,7 +1448,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       var hubForLabel = Math.max(22, g.R * 0.145);
       var innerPad = 20 + (n > 12 ? 6 : 0);
       var maxW = Math.max(24, g.R - 12 - hubForLabel - innerPad);
-      var fs = Math.max(9, Math.min(15, 190 / n + 3));
+      var fs = Math.max(9, Math.min(13, 170 / n + 2.5));
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#191F28";
       ctx.font = "700 " + fs + "px 'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif";
@@ -1458,7 +1458,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         if (ctx.measureText(name).width > maxW) {
           var t = name;
           while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
-          name = t + "…";
+          name = t.replace(/\s+$/, "") + "…";
         }
         var flip = mid > Math.PI / 2 && mid < Math.PI * 1.5;
         ctx.save();
