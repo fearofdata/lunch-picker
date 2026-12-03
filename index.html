@@ -1445,19 +1445,25 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
     // 라벨 (후보가 많으면 글자 대신 가운데에 개수)
     if (n <= 16) {
-      var fs = Math.max(9.5, Math.min(17, 210 / n + 7));
-      var maxLen = n > 12 ? 8 : (n > 8 ? 10 : 13);
+      var hubForLabel = Math.max(22, g.R * 0.145);
+      var maxW = Math.max(26, g.R - 14 - hubForLabel - 6);
+      var fs = Math.max(9, Math.min(16, 200 / n + 4));
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#191F28";
+      ctx.font = "700 " + fs + "px 'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif";
       for (var j = 0; j < n; j++) {
         var mid = (j + 0.5) * seg;
-        ctx.save();
-        ctx.rotate(mid);
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#191F28";
-        ctx.font = "700 " + fs + "px 'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif";
         var name = wheelPool[j].r ? wheelPool[j].r.name : "";
-        if (name.length > maxLen) name = name.slice(0, maxLen - 1) + "…";
-        ctx.fillText(name, g.R - 12, 0);
+        if (ctx.measureText(name).width > maxW) {
+          var t = name;
+          while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+          name = t + "…";
+        }
+        var flip = mid > Math.PI / 2 && mid < Math.PI * 1.5;
+        ctx.save();
+        ctx.rotate(mid + (flip ? Math.PI : 0));
+        ctx.textAlign = flip ? "left" : "right";
+        ctx.fillText(name, flip ? -(g.R - 12) : g.R - 12, 0);
         ctx.restore();
       }
     }
@@ -1494,11 +1500,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if (n > 16) {
       ctx.fillStyle = "#3182F6";
-      ctx.font = "800 " + Math.round(hubR * 0.78) + "px 'Pretendard',-apple-system,sans-serif";
-      ctx.fillText(String(n), g.cx, g.cy + 1);
-      ctx.fillStyle = "#8B95A1";
-      ctx.font = "700 " + Math.max(8, Math.round(hubR * 0.28)) + "px 'Pretendard',-apple-system,sans-serif";
-      ctx.fillText("곳", g.cx, g.cy + hubR * 0.52);
+      ctx.font = "800 " + Math.round(hubR * 0.62) + "px 'Pretendard',-apple-system,sans-serif";
+      ctx.fillText(n + "곳", g.cx, g.cy + 1);
     } else {
       ctx.font = Math.round(hubR * 0.95) + "px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
       ctx.fillText("🍽️", g.cx, g.cy + 1);
