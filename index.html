@@ -1347,7 +1347,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var walk = Math.max(1, Math.round((w.dist || 0) / 75));
     var badges = [];
     (w.cats || []).forEach(function (c) { badges.push('<span class="badge">' + esc(c) + '</span>'); });
-    if (w.dist) badges.push('<span class="badge walk">🚶 도보 ' + walk + '분 · ' + w.dist + 'm</span>');
+    if (w.dist) badges.push('<span class="badge walk">🚶 도보 ' + walk + '분</span>');
     if (w.phone) badges.push('<span class="badge">📞 ' + esc(w.phone) + '</span>');
     el.wMeta.innerHTML = badges.join("");
     el.wAddr.textContent = w.addr || "";
