@@ -1460,7 +1460,9 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
           while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
           name = t.replace(/\s+$/, "") + "…";
         }
-        var flip = mid > Math.PI / 2 && mid < Math.PI * 1.5;
+        var shown = (mid + wheelAngle) % (Math.PI * 2);
+        if (shown < 0) shown += Math.PI * 2;
+        var flip = shown > Math.PI / 2 && shown < Math.PI * 1.5;
         ctx.save();
         ctx.rotate(mid + (flip ? Math.PI : 0));
         ctx.textAlign = flip ? "left" : "right";
