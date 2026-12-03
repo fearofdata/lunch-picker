@@ -179,6 +179,65 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 .stagefoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 6px;font-size:11.5px;color:var(--muted);font-weight:600}
 .revivetip{color:var(--coral);font-weight:800}
 
+/* ── draw mode / map spotlight ───────────────────────── */
+.modeseg{display:flex;gap:3px;background:var(--line2);border-radius:999px;padding:4px;margin:0 6px 12px}
+.modeseg button{
+  flex:1;padding:9px 8px;border-radius:999px;font-size:13px;font-weight:800;color:var(--muted);
+  letter-spacing:-.2px;transition:background .16s,color .16s,box-shadow .16s;
+}
+.modeseg button.on{background:#fff;color:var(--txt);box-shadow:0 2px 8px rgba(15,23,42,.10)}
+.mapwrap{
+  position:relative;margin:0 4px;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line3);background:#F7F9FB;
+}
+#mapBox{width:100%;height:340px;background:#F7F9FB}
+@media (min-width:480px){ #mapBox{height:380px} }
+.mapbanner{
+  position:absolute;left:9px;right:9px;bottom:9px;z-index:6;display:flex;align-items:center;gap:9px;
+  padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.95);
+  border:1px solid rgba(234,238,243,.9);box-shadow:0 8px 22px rgba(15,23,42,.16);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:box-shadow .18s,border-color .18s;
+}
+.mapbanner .mb-emoji{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  background:var(--blue-soft);flex:0 0 auto;transition:background .18s;
+}
+.mapbanner .mb-body{min-width:0;flex:1}
+.mapbanner .mb-name{font-size:13.5px;font-weight:800;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapbanner .mb-meta{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapbanner.live{border-color:rgba(255,90,54,.45);box-shadow:0 8px 22px rgba(255,90,54,.22)}
+.mapbanner.live .mb-emoji{background:var(--coral-soft)}
+.mapbanner.win{border-color:rgba(255,90,54,.55);box-shadow:0 10px 26px rgba(255,90,54,.28)}
+.mapbanner.win .mb-emoji{background:var(--coral-soft)}
+.mapbanner.win .mb-name{color:var(--coral)}
+.cpin{font-size:18px;line-height:1;filter:drop-shadow(0 2px 4px rgba(15,23,42,.35))}
+.pin{
+  width:13px;height:13px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;
+  box-shadow:0 2px 6px rgba(15,23,42,.28);transition:background .15s,opacity .15s;
+}
+.pin.out{background:#C2C9D1;opacity:.7;box-shadow:0 1px 3px rgba(15,23,42,.14)}
+.spotmark{position:relative;width:0;height:0}
+.spotmark .sring{
+  position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;
+  border:3px solid var(--coral);box-shadow:0 0 0 7px rgba(255,90,54,.16);
+  animation:spotPulse 1.05s ease-in-out infinite;
+}
+@keyframes spotPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 7px rgba(255,90,54,.16)}
+  50%{transform:scale(1.12);box-shadow:0 0 0 11px rgba(255,90,54,.10)}
+}
+.spotmark .sbubble{
+  position:absolute;left:0;bottom:30px;transform:translateX(-50%);
+  background:#191F28;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.2px;
+  padding:5px 9px;border-radius:9px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 6px 16px rgba(15,23,42,.28);
+}
+.spotmark .sbubble::after{
+  content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;
+  transform:translateX(-50%) rotate(45deg);background:#191F28;border-radius:1px;
+}
+
 /* ── winner ──────────────────────────────────────────── */
 .winner{
   position:relative;overflow:hidden;margin-top:12px;padding:20px;background:#fff;
@@ -215,6 +274,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 }
 .rest:last-child{border-bottom:0}
 .rest.vetoed{opacity:.5}
+.rest.spot{background:linear-gradient(90deg,rgba(232,243,255,.95),rgba(232,243,255,.2))}
+.rest.spot .r-name{color:var(--blue)}
 .rest .r-main{min-width:0;flex:1}
 .rest .r-name{font-size:15px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .r-name .out{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--coral-soft);color:var(--coral)}
@@ -386,11 +447,25 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
   <!-- 룰렛 -->
   <section class="card stage" id="stageCard" hidden>
+    <div class="modeseg" id="modeSeg">
+      <button data-m="map" class="on">🗺️ 지도 추첨</button>
+      <button data-m="wheel">🎡 룰렛</button>
+    </div>
     <div class="stagehead">
-      <b id="poolLabel">룰렛 준비 완료</b>
+      <b id="poolLabel">지도 준비 완료</b>
       <span id="poolCount"></span>
     </div>
-    <div class="wheel-wrap">
+    <div class="mapwrap" id="mapWrap" hidden>
+      <div id="mapBox"></div>
+      <div class="mapbanner" id="mapBanner">
+        <span class="mb-emoji" id="mbEmoji">🗺️</span>
+        <div class="mb-body">
+          <div class="mb-name" id="mbName">후보 핀 준비 완료</div>
+          <div class="mb-meta" id="mbMeta">▶ START를 누르면 핀이 왓다갓다하다 멈춰요</div>
+        </div>
+      </div>
+    </div>
+    <div class="wheel-wrap" id="wheelWrap" hidden>
       <canvas id="wheel"></canvas>
     </div>
     <div class="startbar">
@@ -508,6 +583,9 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
   var WHEEL_COLORS = ["#FFB3A7", "#A9D6FF", "#9FE3C4", "#FFD79A", "#C9B8FF", "#FFC2D6", "#B7E4F9", "#F6DEA6", "#BFE7C8", "#FFCBA4"];
 
+  // 지도 스패트라이트 점프 간격(ms) — 빠르게 시작해 감속
+  var SPOT_DELAYS = [75, 75, 90, 105, 125, 145, 175, 205, 240, 285, 335, 390, 450, 510, 570, 630];
+
   /* ================================================================== */
   /* 1. 상태                                                            */
   /* ================================================================== */
@@ -528,6 +606,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     vetos: new Map(),      // personId -> {name, cats:Set, rest:Set}
     people: new Map(),     // personId -> {name, role, ts}
     spinning: false,
+    drawMode: "map",       // map | wheel
     filter: "all",
     tab: "all",
     sound: true
@@ -547,6 +626,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     copyJoin: $("copyJoin"), shareBtn: $("shareBtn"), copyHost: $("copyHost"), editLocBtn: $("editLocBtn"),
     catCard: $("catCard"), catChips: $("catChips"),
     stageCard: $("stageCard"), poolLabel: $("poolLabel"), poolCount: $("poolCount"),
+    modeSeg: $("modeSeg"), wheelWrap: $("wheelWrap"), mapWrap: $("mapWrap"),
+    mapBanner: $("mapBanner"), mbEmoji: $("mbEmoji"), mbName: $("mbName"), mbMeta: $("mbMeta"),
     spinBtn: $("spinBtn"), fxNote: $("fxNote"), aliveNote: $("aliveNote"),
     canvas: $("wheel"),
     winnerCard: $("winnerCard"), wName: $("wName"), wMeta: $("wMeta"), wAddr: $("wAddr"),
@@ -752,6 +833,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       restaurants: S.restaurants,
       winner: S.winner,
       redrawUsed: S.redrawUsed,
+      drawMode: S.drawMode,
       loaded: S.loaded
     };
     if (extra) for (var k in extra) payload[k] = extra[k];
@@ -908,6 +990,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         }
         if (st.winner && !S.winner) { S.winner = st.winner; renderWinner(); }
         if (!st.winner && S.winner && !S.spinning) { S.winner = null; renderWinner(); }
+        if (st.drawMode === "map" || st.drawMode === "wheel") S.drawMode = st.drawMode;
         S.redrawUsed = !!st.redrawUsed;
         if (st.loaded && !S.loaded) { S.loaded = true; }
         renderAll();
@@ -1234,6 +1317,13 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     show(el.stageCard, S.loaded);
     show(el.listCard, S.loaded);
     show(el.winnerCard, !!S.winner);
+    show(el.mapWrap, S.loaded && S.drawMode === "map");
+    show(el.wheelWrap, S.loaded && S.drawMode === "wheel");
+    Array.prototype.forEach.call(el.modeSeg.children, function (b) {
+      b.classList.toggle("on", b.getAttribute("data-m") === S.drawMode);
+    });
+    el.copyHost.hidden = S.mode !== "host";
+    el.editLocBtn.hidden = S.mode !== "host" || !S.loaded || !!S.editing;
 
     if (hasRoom) {
       el.roomChip.hidden = false;
@@ -1248,9 +1338,15 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     renderPeople();
     renderCatChips();
     if (S.loaded) {
+      renderStageMode();
       renderCandidates();
       renderWinner();
     }
+  }
+
+  function renderStageMode() {
+    if (S.drawMode === "map") renderMapView();
+    else { highlightRow(null); resizeWheel(); drawWheel(performance.now()); }
   }
 
   function catCounts() {
@@ -1284,13 +1380,19 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     if (!S.spinning) wheelPool = rows.pool;
     var survivors = rows.survivors.length;    el.listCount.textContent = "후보 " + rows.rows.length + "곳 · 생존 " + survivors + "곳";
     el.poolCount.textContent = "생존 " + survivors + "/" + rows.rows.length;
-    el.poolLabel.textContent = rows.revival ? "😱 전부 소거됨 · 부활 후보 3곳" : "룰렛 후보 " + rows.pool.length + "곳";
+    el.poolLabel.textContent = rows.revival
+      ? "😱 전부 소거됨 · 부활 후보 3곳"
+      : (S.drawMode === "map" ? "지도 후보 " : "룰렛 후보 ") + rows.pool.length + "곳";
     el.aliveNote.innerHTML = rows.revival
       ? '<span class="revivetip">비토 적은 3곳 자동 부활</span>'
       : "생존 " + survivors + "곳";
     el.fxNote.textContent = "참여 " + Math.max(1, roster().length) + "명 · 후보 " + rows.rows.length + "곳";
     el.spinBtn.textContent = "▶ START";
     el.spinBtn.disabled = rows.pool.length < 1 || S.spinning;
+    if (S.spinning) {
+      el.spinBtn.textContent = S.drawMode === "map" ? "🗺️ 핀 잡는 중…" : "🎡 도는 중…";
+      el.spinBtn.disabled = true;
+    }
     el.redrawBtn.hidden = !(S.mode === "host" && S.winner);
     el.redrawBtn.disabled = S.redrawUsed;
     el.redrawBtn.textContent = S.redrawUsed ? "🎲 재추첨 사용 완료" : "🎲 한 번 더 돌리기 (1회)";
@@ -1319,7 +1421,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         ? esc(vetoers.join(", ")) + " 님이 뺐어요"
         : (mine ? "내가 뺐어요" : "");
       var walk = Math.max(1, Math.round(r.dist / 75));
-      return '<div class="rest' + (x.out ? " vetoed" : "") + '">' +
+      return '<div class="rest' + (x.out ? " vetoed" : "") + '" data-row="' + esc(r.id) + '">' +
         '<div class="r-main">' +
           '<div class="r-name">' + esc(r.name) + badge + '</div>' +
           '<div class="r-meta">' + esc(r.cats.join(" · ")) + ' · ' + walk + '분 (' + r.dist + 'm)</div>' +
@@ -1366,7 +1468,286 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   }
 
   /* ================================================================== */
-  /* 10. 룰렛                                                           */
+  /* 10. 지도 스포트라이트                                              */
+  /* ================================================================== */
+  var M = {
+    map: null, ok: false, loading: false,
+    circle: null, centerOv: null, baseSig: "",
+    pins: [], pinSig: "",
+    spotOv: null, spotBubble: null,
+    animating: false, token: 0
+  };
+
+  function mapBox() { return $("mapBox"); }
+
+  function ensureMap() {
+    if (M.ok && M.map) return true;
+    if (!S.center) return false;
+    var box = mapBox();
+    if (!box || !box.offsetWidth) return false;
+    if (!(window.kakao && window.kakao.maps && window.kakao.maps.Map)) {
+      if (!M.loading) {
+        M.loading = true;
+        ensureKakao().then(function () { M.loading = false; renderMapView(); })
+          .catch(function () { M.loading = false; });
+      }
+      return false;
+    }
+    try {
+      M.map = new kakao.maps.Map(box, {
+        center: new kakao.maps.LatLng(S.center.lat, S.center.lng),
+        level: 5
+      });
+    } catch (e) { return false; }
+    M.ok = true;
+    M.baseSig = "";
+    M.pinSig = "";
+    return true;
+  }
+
+  function boundsForRadius() {
+    var lat = S.center.lat, lng = S.center.lng, r = S.radius * 1.24;
+    var dLat = r / 111320;
+    var dLng = r / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+    var b = new kakao.maps.LatLngBounds();
+    b.extend(new kakao.maps.LatLng(lat - dLat, lng - dLng));
+    b.extend(new kakao.maps.LatLng(lat + dLat, lng + dLng));
+    return b;
+  }
+
+  function syncMapBase() {
+    if (!M.map || !S.center) return;
+    var sig = S.center.lat.toFixed(6) + "," + S.center.lng.toFixed(6) + "," + S.radius;
+    if (sig === M.baseSig) return;
+    M.baseSig = sig;
+    var ll = new kakao.maps.LatLng(S.center.lat, S.center.lng);
+    if (!M.centerOv) {
+      M.centerOv = new kakao.maps.CustomOverlay({
+        position: ll, content: '<div class="cpin">📍</div>',
+        xAnchor: 0.5, yAnchor: 0.5, zIndex: 5, clickable: false
+      });
+    } else {
+      M.centerOv.setPosition(ll);
+    }
+    M.centerOv.setMap(M.map);
+    if (M.circle) { M.circle.setMap(null); M.circle = null; }
+    M.circle = new kakao.maps.Circle({
+      center: ll, radius: S.radius,
+      strokeWeight: 1.5, strokeColor: "#3182F6", strokeOpacity: 0.5, strokeStyle: "solid",
+      fillColor: "#3182F6", fillOpacity: 0.07
+    });
+    M.circle.setMap(M.map);
+    try { M.map.setBounds(boundsForRadius()); } catch (e) {}
+  }
+
+  function pinsSig() {
+    var rows = computeRows();
+    return S.center.lat.toFixed(5) + "," + S.center.lng.toFixed(5) + "|" +
+      rows.rows.map(function (x) { return x.r.id + (x.out ? "1" : "0"); }).join(",");
+  }
+
+  function renderPins() {
+    if (!M.map) return;
+    var sig = pinsSig();
+    if (sig === M.pinSig) return;
+    M.pinSig = sig;
+    M.pins.forEach(function (o) { o.setMap(null); });
+    M.pins = [];
+    var rows = computeRows();
+    rows.rows.forEach(function (x) {
+      var o = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(x.r.lat, x.r.lng),
+        content: '<div class="pin' + (x.out ? " out" : "") + '"></div>',
+        xAnchor: 0.5, yAnchor: 0.5, zIndex: x.out ? 2 : 3, clickable: false
+      });
+      o.setMap(M.map);
+      M.pins.push(o);
+    });
+  }
+
+  function ensureSpotOv() {
+    if (M.spotOv) return M.spotOv;
+    if (!(window.kakao && window.kakao.maps && window.kakao.maps.CustomOverlay)) return null;
+    var wrap = document.createElement("div");
+    wrap.className = "spotmark";
+    wrap.innerHTML = '<span class="sring"></span><span class="sbubble"></span>';
+    M.spotBubble = wrap.querySelector(".sbubble");
+    M.spotOv = new kakao.maps.CustomOverlay({
+      position: new kakao.maps.LatLng(S.center.lat, S.center.lng),
+      content: wrap, xAnchor: 0.5, yAnchor: 0.5, zIndex: 20, clickable: false
+    });
+    return M.spotOv;
+  }
+
+  function moveSpot(rest) {
+    var ov = ensureSpotOv();
+    if (!ov) return;
+    ov.setPosition(new kakao.maps.LatLng(rest.lat, rest.lng));
+    if (M.spotBubble) M.spotBubble.textContent = rest.name;
+  }
+
+  function setBanner(rest, mode) {
+    if (!el.mapBanner) return;
+    el.mapBanner.classList.remove("live", "win");
+    if (!rest) {
+      var n = currentPool().length;
+      el.mbEmoji.textContent = "🗺️";
+      el.mbName.textContent = n ? "후보 핀 " + n + "곳" : "후보 핀이 없어요";
+      el.mbMeta.textContent = n ? "▶ START를 누르면 핀이 왓다갓다하다 멈춰요" : "비토를 풀면 다시 뽑을 수 있어요";
+      return;
+    }
+    var walk = Math.max(1, Math.round((rest.dist || 0) / 75));
+    el.mbEmoji.textContent = mode === "win" ? "🎉" : "🎯";
+    el.mbName.textContent = rest.name;
+    el.mbMeta.textContent = (rest.cats || []).join(" · ") + " · 도보 " + walk + "분";
+    el.mapBanner.classList.add(mode === "win" ? "win" : "live");
+  }
+
+  function highlightRow(id) {
+    var prev = document.querySelector(".rest.spot");
+    if (prev) prev.classList.remove("spot");
+    if (!id) return;
+    var row = document.querySelector('.rest[data-row="' + String(id) + '"]');
+    if (row) row.classList.add("spot");
+  }
+
+  function renderMapView() {
+    if (S.drawMode !== "map" || !S.loaded) return;
+    if (!ensureMap()) return;
+    try { M.map.relayout(); } catch (e) {}
+    syncMapBase();
+    renderPins();
+    if (M.animating) return;
+    if (!S.winner && M.spotOv) M.spotOv.setMap(null);
+    setBanner(S.winner || null, S.winner ? "win" : "idle");
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function spotPath(seed, n, wi) {
+    var rnd = mulberry32((seed || 1) >>> 0);
+    var len = SPOT_DELAYS.length;
+    var path = [];
+    var prev = -1;
+    for (var i = 0; i < len - 1; i++) {
+      var k;
+      if (n <= 2) {
+        k = prev === 0 ? 1 : 0;
+        if (k > n - 1) k = 0;
+      } else {
+        k = Math.floor(rnd() * n);
+        if (k === prev) k = (k + 1 + Math.floor(rnd() * (n - 1))) % n;
+      }
+      path.push(k);
+      prev = k;
+    }
+    path.push(wi);
+    return path;
+  }
+
+  function startMapSpot(seed, winnerKey, redraw, elapsed, tryNo) {
+    tryNo = tryNo || 0;
+    S.spinning = true;
+    el.spinBtn.disabled = true;
+    el.spinBtn.textContent = "🗺️ 핀 잡는 중…";
+    if (!ensureMap()) {
+      if (tryNo < 8) {
+        setTimeout(function () { startMapSpot(seed, winnerKey, redraw, elapsed, tryNo + 1); }, 240);
+      } else {
+        S.spinning = false;
+        spinLocal(seed, winnerKey, redraw, 4600);
+      }
+      return;
+    }
+    var pool = currentPool().slice();
+    if (!pool.length) { S.spinning = false; toast("후보가 없어요"); return; }
+
+    var token = ++M.token;
+    M.animating = true;
+    if (S.winner) { S.winner = null; renderWinner(); }
+    unlockAudio();
+
+    var n = pool.length, wi = 0;
+    for (var q = 0; q < n; q++) if (pool[q].r.id === winnerKey) { wi = q; break; }
+    var path = spotPath(seed, n, wi);
+    var cum = [0];
+    for (var c = 0; c < SPOT_DELAYS.length; c++) cum.push(cum[cum.length - 1] + SPOT_DELAYS[c]);
+
+    renderPins();
+    var ov = ensureSpotOv();
+    if (ov) ov.setMap(M.map);
+
+    var t0 = performance.now() - Math.max(0, Math.min(elapsed || 0, 600));
+    var idx = 0;
+
+    function step() {
+      if (token !== M.token) return;
+      var item = pool[path[idx]];
+      var rest = item && item.r;
+      if (!rest) { finishDraw(pool[0] && pool[0].r, redraw, true); return; }
+      var last = idx === path.length - 1;
+      moveSpot(rest);
+      setBanner(rest, last ? "win" : "live");
+      highlightRow(rest.id);
+      tickSound(Math.max(0.15, 1 - idx / path.length));
+      if (idx >= path.length - 4) {
+        try { M.map.panTo(new kakao.maps.LatLng(rest.lat, rest.lng)); } catch (e) {}
+      }
+      if (last) {
+        setTimeout(function () {
+          if (token !== M.token) return;
+          try {
+            M.map.setLevel(3, { animate: true });
+            M.map.panTo(new kakao.maps.LatLng(rest.lat, rest.lng));
+          } catch (e) {}
+          setTimeout(function () {
+            if (token !== M.token) return;
+            M.animating = false;
+            finishDraw(rest, redraw, true);
+          }, 430);
+        }, 360);
+        return;
+      }
+      idx++;
+      setTimeout(step, Math.max(30, (t0 + cum[idx]) - performance.now()));
+    }
+    step();
+  }
+
+  function runDraw(seed, winnerKey, redraw, elapsed) {
+    if (S.drawMode === "map") startMapSpot(seed, winnerKey, redraw, elapsed, 0);
+    else spinLocal(seed, winnerKey, redraw, 4600);
+  }
+
+  function finishDraw(rest, redraw, isMap) {
+    if (!rest) return;
+    S.spinning = false;
+    S.winner = rest;
+    if (S.mode === "host") {
+      if (redraw) S.redrawUsed = true;
+      publishState();
+    }
+    renderAll();
+    if (isMap) setBanner(rest, "win");
+    winSound();
+    confettiBurst(150);
+    flash();
+    setTimeout(function () {
+      var top = el.winnerCard.getBoundingClientRect().top + window.scrollY;
+      var y = top - (isMap ? Math.round(Math.min(window.innerHeight, 860) * 0.42) : 66);
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }, 140);
+  }
+
+  /* ================================================================== */
+  /* 11. 룰렛                                                           */
   /* ================================================================== */
   function resizeWheel() {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1376,7 +1757,11 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     el.canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener("resize", function () { resizeWheel(); if (!spin) drawWheel(performance.now()); });
+  window.addEventListener("resize", function () {
+    resizeWheel();
+    if (!spin) drawWheel(performance.now());
+    if (M.map) { try { M.map.relayout(); } catch (e) {} }
+  });
   if (window.ResizeObserver) {
     var wheelRO = new ResizeObserver(function () {
       var rect = el.canvas.getBoundingClientRect();
@@ -1558,19 +1943,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var pool = wheelPool;
     var w = pool[spinWinnerIdx] ? pool[spinWinnerIdx].r : (pool[0] && pool[0].r);
     if (!w) return;
-    S.winner = w;
-    if (S.mode === "host") {
-      if (spinWasRedraw) S.redrawUsed = true;
-      publishState();
-    }
-    renderAll();
-    winSound();
-    confettiBurst(150);
-    flash();
-    setTimeout(function () {
-      var y = el.winnerCard.getBoundingClientRect().top + window.scrollY - 66;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }, 120);
+    finishDraw(w, spinWasRedraw, false);
   }
 
   var spinWinnerIdx = 0;
@@ -1609,8 +1982,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     if (!pool.length) { toast("살아남은 식당이 없어요. 소거를 풀어 주세요"); return; }
     var pick = pool[Math.floor(Math.random() * pool.length)];
     var seed = Math.floor(Math.random() * 1e9);
-    publish("spin", { seed: seed, key: pick.r.id, idx: 0, redraw: !!redraw, dur: 4600 });
-    spinLocal(seed, pick.r.id, redraw, 4600);
+    publish("spin", { seed: seed, key: pick.r.id, idx: 0, redraw: !!redraw, dur: 4600, drawMode: S.drawMode });
+    runDraw(seed, pick.r.id, redraw, 0);
   }
 
   function animateSpin(msg) {
@@ -1623,7 +1996,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       }, 320);
       return;
     }
-    spinLocal(msg.seed || 1, msg.key, msg.redraw, msg.dur || 4600);
+    if (msg.drawMode === "map" || msg.drawMode === "wheel") S.drawMode = msg.drawMode;
+    runDraw(msg.seed || 1, msg.key, msg.redraw, Math.max(0, Date.now() - (msg.ts || Date.now())));
   }
 
   function requestSpin(redraw) {
@@ -1638,7 +2012,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     publish("spinreq", { redraw: isRedraw, key: pick.r.id });
     // 진행자 응답이 없으면 나 혼자라도 돌린다
     var guard = setTimeout(function () {
-      if (!S.spinning) spinLocal(Date.now() % 1e6, pick.r.id, isRedraw, 4600);
+      if (!S.spinning) runDraw(Date.now() % 1e6, pick.r.id, isRedraw, 0);
     }, 1800);
     var check = setInterval(function () {
       if (S.spinning) { clearInterval(check); clearTimeout(guard); }
@@ -1646,7 +2020,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   }
 
   /* ================================================================== */
-  /* 11. 소거 토글                                                      */
+  /* 12. 소거 토글                                                      */
   /* ================================================================== */
   function toggleRestVeto(id) {
     var me = S.vetos.get(S.myId);
@@ -1668,7 +2042,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   }
 
   /* ================================================================== */
-  /* 12. 방 만들기·입장                                                 */
+  /* 13. 방 만들기·입장                                                 */
   /* ================================================================== */
   function randCode() {
     var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1734,7 +2108,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   }
 
   /* ================================================================== */
-  /* 13. 이벤트                                                         */
+  /* 14. 이벤트                                                         */
   /* ================================================================== */
   el.gateBtn.addEventListener("click", function () { applyName(el.gateInput.value); });
   el.gateInput.addEventListener("keydown", function (e) {
@@ -1804,6 +2178,22 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   el.spinBtn.addEventListener("click", function () { requestSpin(false); });
   el.redrawBtn.addEventListener("click", function () { requestSpin(true); });
 
+  el.modeSeg.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-m]");
+    if (!b) return;
+    var m = b.getAttribute("data-m");
+    if (m === S.drawMode) return;
+    if (S.spinning) { toast("추첨 중에는 바꿀 수 없어요"); return; }
+    if (S.mode !== "host") { toast("진행자가 추첨 방식을 바꿔요"); return; }
+    S.drawMode = m;
+    clickSound();
+    publishState();
+    renderAll();
+    if (m === "map") {
+      setTimeout(function () { if (M.map) { try { M.map.relayout(); } catch (err) {} } }, 80);
+    }
+  });
+
   el.reactBar.addEventListener("click", function (e) {
     var b = e.target.closest("[data-e]");
     if (!b) return;
@@ -1853,7 +2243,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   }, { once: true });
 
   /* ================================================================== */
-  /* 14. 시작                                                           */
+  /* 15. 시작                                                           */
   /* ================================================================== */
   function boot() {
     renderPresets();
