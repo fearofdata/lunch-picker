@@ -1446,8 +1446,9 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     // 라벨 (후보가 많으면 글자 대신 가운데에 개수)
     if (n <= 16) {
       var hubForLabel = Math.max(22, g.R * 0.145);
-      var maxW = Math.max(26, g.R - 14 - hubForLabel - 6);
-      var fs = Math.max(9, Math.min(16, 200 / n + 4));
+      var innerPad = 20 + (n > 12 ? 6 : 0);
+      var maxW = Math.max(24, g.R - 12 - hubForLabel - innerPad);
+      var fs = Math.max(9, Math.min(15, 190 / n + 3));
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#191F28";
       ctx.font = "700 " + fs + "px 'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif";
