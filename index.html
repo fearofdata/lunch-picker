@@ -22,6 +22,7 @@
   --purple:#b388ff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--txt);
@@ -961,12 +962,16 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
         var failed = 0;
         function page(p) {
           ps.categorySearch("FD6", function (data, status, pagination) {
+            var got = 0;
             if (status === kakao.maps.services.Status.OK) {
+              got = data.length;
               for (var i = 0; i < data.length; i++) all.push(data[i]);
             } else if (status !== kakao.maps.services.Status.ZERO_RESULT) {
               failed++;
             }
-            if (pagination && pagination.hasNext && p < 3 && all.length < MAX_PLACES) {
+            var total = pagination && typeof pagination.totalCount === "number" ? pagination.totalCount : got;
+            var more = got >= 15 && p < 3 && all.length < Math.min(total, MAX_PLACES);
+            if (more) {
               setTimeout(function () { page(p + 1); }, 90);
             } else {
               if (!all.length && failed) reject(new Error("kakao search failed"));
@@ -1236,6 +1241,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
 
   function renderCandidates() {
     var rows = computeRows();
+    if (!S.spinning) wheelPool = rows.pool;
     var survivors = rows.survivors.length;
     el.listCount.textContent = "후보 " + rows.rows.length + "곳 · 생존 " + survivors + "곳";
     el.poolCount.textContent = "생존 " + survivors + "/" + rows.rows.length;
@@ -1390,7 +1396,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       ctx.textBaseline = "middle";
       ctx.fillStyle = "rgba(12,10,8,.92)";
       ctx.font = "800 " + fs + "px -apple-system,'Apple SD Gothic Neo',sans-serif";
-      var name = wheelPool[j].name;
+      var name = wheelPool[j].r ? wheelPool[j].r.name : "";
       if (name.length > 12) name = name.slice(0, 11) + "…";
       ctx.fillText(name, g.R - 14, 0);
       ctx.restore();
