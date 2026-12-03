@@ -213,7 +213,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 .mapbanner.win .mb-name{color:var(--coral)}
 .cpin{font-size:18px;line-height:1;filter:drop-shadow(0 2px 4px rgba(15,23,42,.35))}
 .pin{
-  width:13px;height:13px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;
+  width:11px;height:11px;border-radius:50%;background:var(--blue);border:2px solid #fff;
   box-shadow:0 2px 6px rgba(15,23,42,.28);transition:background .15s,opacity .15s;
 }
 .pin.out{background:#C2C9D1;opacity:.7;box-shadow:0 1px 3px rgba(15,23,42,.14)}
@@ -1515,9 +1515,48 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     return b;
   }
 
+  function pinBox() {
+    var rows = computeRows().rows;
+    var box = { latMin: S.center.lat, latMax: S.center.lat, lngMin: S.center.lng, lngMax: S.center.lng };
+    rows.forEach(function (x) {
+      box.latMin = Math.min(box.latMin, x.r.lat); box.latMax = Math.max(box.latMax, x.r.lat);
+      box.lngMin = Math.min(box.lngMin, x.r.lng); box.lngMax = Math.max(box.lngMax, x.r.lng);
+    });
+    return box;
+  }
+
+  // 생존·비토 핀과 기준 위치가 모두 보이도록 맞춘다(너무 좁으면 최소 폭 확보)
+  function fitMapBounds() {
+    if (!M.map || !S.center) return;
+    var box = pinBox();
+    var cLat = (box.latMin + box.latMax) / 2, cLng = (box.lngMin + box.lngMax) / 2;
+    var minHalf = 130 / 111320; // 약 130m
+    var hLat = Math.max(((box.latMax - box.latMin) / 2) * 1.22, minHalf);
+    var hLng = Math.max(((box.lngMax - box.lngMin) / 2) * 1.22, minHalf / Math.max(0.2, Math.cos(cLat * Math.PI / 180)));
+    var b = new kakao.maps.LatLngBounds();
+    b.extend(new kakao.maps.LatLng(cLat - hLat, cLng - hLng));
+    b.extend(new kakao.maps.LatLng(cLat + hLat, cLng + hLng));
+    try { M.map.setBounds(b); } catch (e) {}
+  }
+
+  function viewSpanM() {
+    if (!M.map) return null;
+    try {
+      var b = M.map.getBounds();
+      var ne = b.getNorthEast(), sw = b.getSouthWest();
+      var cos = Math.max(0.2, Math.cos(S.center.lat * Math.PI / 180));
+      return {
+        h: Math.abs(ne.getLat() - sw.getLat()) * 111320,
+        w: Math.abs(ne.getLng() - sw.getLng()) * 111320 * cos
+      };
+    } catch (e) { return null; }
+  }
+
   function syncMapBase() {
     if (!M.map || !S.center) return;
-    var sig = S.center.lat.toFixed(6) + "," + S.center.lng.toFixed(6) + "," + S.radius;
+    var box = pinBox();
+    var sig = [S.center.lat.toFixed(5), S.center.lng.toFixed(5), S.radius,
+      box.latMin.toFixed(4), box.latMax.toFixed(4), box.lngMin.toFixed(4), box.lngMax.toFixed(4)].join(",");
     if (sig === M.baseSig) return;
     M.baseSig = sig;
     var ll = new kakao.maps.LatLng(S.center.lat, S.center.lng);
@@ -1530,14 +1569,18 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       M.centerOv.setPosition(ll);
     }
     M.centerOv.setMap(M.map);
+    fitMapBounds();
     if (M.circle) { M.circle.setMap(null); M.circle = null; }
-    M.circle = new kakao.maps.Circle({
-      center: ll, radius: S.radius,
-      strokeWeight: 1.5, strokeColor: "#3182F6", strokeOpacity: 0.5, strokeStyle: "solid",
-      fillColor: "#3182F6", fillOpacity: 0.07
-    });
-    M.circle.setMap(M.map);
-    try { M.map.setBounds(boundsForRadius()); } catch (e) {}
+    var span = viewSpanM();
+    // 반경 원은 화면에 다 들어올 때만 그린다(크면 지도 전체가 물들어 보임)
+    if (span && S.radius * 2.15 <= Math.min(span.w, span.h)) {
+      M.circle = new kakao.maps.Circle({
+        center: ll, radius: S.radius,
+        strokeWeight: 1.5, strokeColor: "#3182F6", strokeOpacity: 0.5, strokeStyle: "solid",
+        fillColor: "#3182F6", fillOpacity: 0.07
+      });
+      M.circle.setMap(M.map);
+    }
   }
 
   function pinsSig() {
@@ -1673,6 +1716,9 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     M.animating = true;
     if (S.winner) { S.winner = null; renderWinner(); }
     unlockAudio();
+    M.baseSig = "";
+    syncMapBase();
+    renderPins();
 
     var n = pool.length, wi = 0;
     for (var q = 0; q < n; q++) if (pool[q].r.id === winnerKey) { wi = q; break; }
@@ -1680,7 +1726,6 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var cum = [0];
     for (var c = 0; c < SPOT_DELAYS.length; c++) cum.push(cum[cum.length - 1] + SPOT_DELAYS[c]);
 
-    renderPins();
     var ov = ensureSpotOv();
     if (ov) ov.setMap(M.map);
 
@@ -1704,7 +1749,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         setTimeout(function () {
           if (token !== M.token) return;
           try {
-            M.map.setLevel(3, { animate: true });
+            M.map.setLevel(2);
             M.map.panTo(new kakao.maps.LatLng(rest.lat, rest.lng));
           } catch (e) {}
           setTimeout(function () {
