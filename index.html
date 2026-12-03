@@ -1236,11 +1236,16 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     return counts;
   }
 
+  var lastCatSig = "";
+  var lastListSig = "";
   function renderCatChips() {
     var counts = catCounts();
     var me = S.vetos.get(S.myId) || { cats: new Set(), rest: new Set() };
     var list = CATS.slice();
     if (counts["기타"]) list.push({ id: "기타", emoji: "🍴", match: [] });
+    var sig = list.map(function (c) { return c.id + ":" + (counts[c.id] || 0) + ":" + (me.cats.has(c.id) ? 1 : 0); }).join(",");
+    if (sig === lastCatSig) return;
+    lastCatSig = sig;
     el.catChips.innerHTML = list.map(function (c) {
       var on = me.cats.has(c.id);
       var n = counts[c.id];
@@ -1252,8 +1257,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
   function renderCandidates() {
     var rows = computeRows();
     if (!S.spinning) wheelPool = rows.pool;
-    var survivors = rows.survivors.length;
-    el.listCount.textContent = "후보 " + rows.rows.length + "곳 · 생존 " + survivors + "곳";
+    var survivors = rows.survivors.length;    el.listCount.textContent = "후보 " + rows.rows.length + "곳 · 생존 " + survivors + "곳";
     el.poolCount.textContent = "생존 " + survivors + "/" + rows.rows.length;
     el.poolLabel.textContent = rows.revival ? "😱 전부 소거됨 · 부활 후보 3곳" : "룰렛 후보 " + rows.pool.length + "곳";
     el.aliveNote.innerHTML = rows.revival
@@ -1270,10 +1274,14 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     if (S.tab === "alive") list = list.filter(function (x) { return !x.out; });
     else if (S.tab === "mine") list = list.filter(function (x) { return myVetoed(x.r); });
 
+    var emptyMsg = '<div class="empty">' + (S.tab === "alive" ? "살아남은 식당이 없어요. 부활 후보로 룰렛을 돌려 보세요." : "표시할 식당이 없어요.") + "</div>";
     if (!list.length) {
-      el.restList.innerHTML = '<div class="empty">' + (S.tab === "alive" ? "살아남은 식당이 없어요. 부활 후보로 룰렛을 돌려 보세요." : "표시할 식당이 없어요.") + "</div>";
+      if (emptyMsg !== lastListSig) { lastListSig = emptyMsg; el.restList.innerHTML = emptyMsg; }
       return;
     }
+    var sig = S.tab + "|" + list.map(function (x) { return x.r.id + ":" + (x.out ? 1 : 0) + ":" + x.votes; }).join(",");
+    if (sig === lastListSig) return;
+    lastListSig = sig;
     el.restList.innerHTML = list.map(function (x) {
       var r = x.r;
       var inPool = rows.pool.some(function (p) { return p.r.id === r.id; });
@@ -1521,6 +1529,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     spin = { from: wheelAngle, to: to, start: performance.now(), dur: dur || 4600, n: n, lastIdx: -1 };
     el.spinBtn.disabled = true;
     el.spinBtn.textContent = "🎡 도는 중…";
+    if (S.winner) { S.winner = null; renderWinner(); }
     unlockAudio();
   }
 
