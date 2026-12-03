@@ -143,6 +143,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
 .roomhead .k{font-size:10.5px;letter-spacing:1.2px;color:var(--dim);font-weight:800}
 .roomhead .code{font-size:26px;font-weight:900;letter-spacing:5px;line-height:1.15;
   background:linear-gradient(135deg,#ffd166,#ff7a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.roomloc{font-size:11.5px;color:var(--dim);font-weight:700;margin-top:2px}
 .people{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:60%}
 .pchip{
   font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:999px;
@@ -342,6 +343,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       <div>
         <div class="k">ROOM CODE</div>
         <div class="code" id="roomCode">----</div>
+        <div class="roomloc" id="roomLoc"></div>
       </div>
       <div class="people" id="people"></div>
     </div>
@@ -349,6 +351,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       <button class="btn small" id="copyJoin">🔗 참여 링크 복사</button>
       <button class="btn small" id="shareBtn">📤 공유</button>
       <button class="btn small" id="copyHost" hidden>👑 진행자 링크</button>
+      <button class="btn small" id="editLocBtn" hidden>📍 위치 바꾸기</button>
     </div>
   </section>
 
@@ -464,7 +467,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     { id: "일식",     emoji: "🍣", match: ["일식", "일본", "초밥", "스시", "라멘", "돈까스", "덮밥", "우동"] },
     { id: "양식",     emoji: "🍝", match: ["양식", "이탈리안", "프렌치", "스테이크", "피자", "브런치", "멕시칸"] },
     { id: "분식",     emoji: "🍢", match: ["분식"] },
-    { id: "아시안",   emoji: "🍜", match: ["아시아", "베트남", "태국", "인도", "쌀국수", "커리"] },
+    { id: "아시안",   emoji: "🍜", match: ["아시아", "베트남", "태국", "인도", "쌀국수", "카레", "동남아", "중동"] },
     { id: "패스트푸드", emoji: "🍔", match: ["패스트푸드", "햄버거", "버거"] },
     { id: "샐러드",   emoji: "🥗", match: ["샐러드", "포케"] },
     { id: "국밥",     emoji: "🍲", match: ["국밥", "해장", "순대", "감자탕", "곰탕", "설렁탕"] }
@@ -496,6 +499,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     winner: null,
     redrawUsed: false,
     loaded: false,
+    editing: false,
     cats: new Set(),       // 내 카테고리 소거
     vetos: new Map(),      // personId -> {name, cats:Set, rest:Set}
     people: new Map(),     // personId -> {name, role, ts}
@@ -515,8 +519,8 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     gpsBtn: $("gpsBtn"), placeInput: $("placeInput"), placeSearchBtn: $("placeSearchBtn"),
     searchResults: $("searchResults"), presets: $("presets"), locText: $("locText"),
     radiusSeg: $("radiusSeg"), loadBtn: $("loadBtn"), loadHint: $("loadHint"),
-    roomCard: $("roomCard"), roomCode: $("roomCode"), people: $("people"),
-    copyJoin: $("copyJoin"), shareBtn: $("shareBtn"), copyHost: $("copyHost"),
+    roomCard: $("roomCard"), roomCode: $("roomCode"), roomLoc: $("roomLoc"), people: $("people"),
+    copyJoin: $("copyJoin"), shareBtn: $("shareBtn"), copyHost: $("copyHost"), editLocBtn: $("editLocBtn"),
     catCard: $("catCard"), catChips: $("catChips"),
     stageCard: $("stageCard"), poolLabel: $("poolLabel"), poolCount: $("poolCount"),
     spinBtn: $("spinBtn"), fxNote: $("fxNote"), aliveNote: $("aliveNote"),
@@ -1098,6 +1102,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       }
       S.restaurants = out;
       S.loaded = true;
+      S.editing = false;
       S.winner = null;
       S.redrawUsed = false;
       el.loadBtn.disabled = false;
@@ -1199,7 +1204,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     show(el.roomCard, hasRoom);
     show(el.reactBar, hasRoom && S.loaded);
     show(el.catCard, hasRoom);
-    show(el.setupCard, S.mode === "host" && !S.loaded);
+    show(el.setupCard, S.mode === "host" && (S.editing || !S.loaded));
     show(el.waitCard, S.mode !== "host" && hasRoom && !S.loaded);
     show(el.stageCard, S.loaded);
     show(el.listCard, S.loaded);
@@ -1210,6 +1215,11 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       el.roomChip.textContent = S.room;
     }
     el.roomCode.textContent = S.room || "----";
+    if (el.roomLoc) {
+      var locTxt = S.center ? (S.center.label + " · " + S.radius + "m") : "위치 선택 전";
+      if (S.loaded) locTxt += " · 후보 " + S.restaurants.length + "곳";
+      el.roomLoc.textContent = locTxt;
+    }
     renderPeople();
     renderCatChips();
     if (S.loaded) {
@@ -1517,6 +1527,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
   function spinHost(redraw) {
     if (S.mode !== "host") return;
     if (S.spinning) return;
+    if (!redraw && S.winner) redraw = true;
     if (redraw && S.redrawUsed) { toast("재추첨은 1회만 가능해요"); return; }
     var pool = currentPool();
     if (!pool.length) { toast("살아남은 식당이 없어요. 소거를 풀어 주세요"); return; }
@@ -1529,7 +1540,8 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
   function animateSpin(msg) {
     var pool = currentPool();
     if (!pool.length) {
-      // 상태가 아직 안 왔으면 잠시 후 다시
+      msg._tries = (msg._tries || 0) + 1;
+      if (msg._tries > 8) return;
       setTimeout(function () {
         if (!S.spinning) animateSpin(msg);
       }, 320);
@@ -1540,19 +1552,17 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
 
   function requestSpin(redraw) {
     unlockAudio();
-    if (S.spinning) {
-      if (!S.winner) return;
-      redraw = true;
-    }
-    if (S.mode === "host") { spinHost(!!redraw); return; }
-    if (redraw && S.redrawUsed) { toast("재추첨은 1회만 가능해요"); return; }
+    if (S.spinning) return;
+    var isRedraw = !!redraw || !!S.winner;
+    if (isRedraw && S.redrawUsed) { toast("재추첨은 1회만 가능해요"); return; }
+    if (S.mode === "host") { spinHost(isRedraw); return; }
     var picked = currentPool();
     if (!picked.length) { toast("후보가 없어요"); return; }
     var pick = picked[Math.floor(Math.random() * picked.length)];
-    var asked = publish("spinreq", { redraw: !!redraw, key: pick.r.id });
+    publish("spinreq", { redraw: isRedraw, key: pick.r.id });
     // 진행자 응답이 없으면 나 혼자라도 돌린다
     var guard = setTimeout(function () {
-      if (!S.spinning && !S.winner) spinLocal(Date.now() % 1e6, pick.r.id, !!redraw, 4600);
+      if (!S.spinning) spinLocal(Date.now() % 1e6, pick.r.id, isRedraw, 4600);
     }, 1800);
     var check = setInterval(function () {
       if (S.spinning) { clearInterval(check); clearTimeout(guard); }
@@ -1619,6 +1629,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     el.roomChip.hidden = false;
     el.roomChip.textContent = S.room;
     el.copyHost.hidden = S.mode !== "host";
+    el.editLocBtn.hidden = S.mode !== "host" || !S.loaded || !!S.editing;
     renderAll();
     initRealtime();
     setTimeout(publishVeto, 900);
@@ -1749,6 +1760,11 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     }
   });
 
+  el.editLocBtn.addEventListener("click", function () {
+    S.editing = true;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   el.soundBtn.addEventListener("click", function () {
     S.sound = !S.sound;
     el.soundBtn.textContent = S.sound ? "🔊" : "🔇";
@@ -1801,6 +1817,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
   }
 
   boot();
+  window.__LP_READY = true;
 })();
 </script>
 </body>
