@@ -1341,6 +1341,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       renderStageMode();
       renderCandidates();
       renderWinner();
+      if (S.drawMode === "map" && S.winner) highlightRow(S.winner.id);
     }
   }
 
@@ -1661,7 +1662,12 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     syncMapBase();
     renderPins();
     if (M.animating) return;
-    if (!S.winner && M.spotOv) M.spotOv.setMap(null);
+    if (S.winner) {
+      moveSpot(S.winner);
+      if (M.spotOv) M.spotOv.setMap(M.map);
+    } else if (M.spotOv) {
+      M.spotOv.setMap(null);
+    }
     setBanner(S.winner || null, S.winner ? "win" : "idle");
   }
 
@@ -1719,6 +1725,11 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     M.baseSig = "";
     syncMapBase();
     renderPins();
+    // 모두가 같은 지도를 보도록 진행자·참여자 화면을 지도로 맞춘다
+    var stageY = el.stageCard.getBoundingClientRect().top + window.scrollY - 70;
+    if (Math.abs(window.scrollY - stageY) > 40) {
+      window.scrollTo({ top: Math.max(0, stageY), behavior: "smooth" });
+    }
 
     var n = pool.length, wi = 0;
     for (var q = 0; q < n; q++) if (pool[q].r.id === winnerKey) { wi = q; break; }
@@ -1785,8 +1796,12 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     confettiBurst(150);
     flash();
     setTimeout(function () {
-      var top = el.winnerCard.getBoundingClientRect().top + window.scrollY;
-      var y = top - (isMap ? Math.round(Math.min(window.innerHeight, 860) * 0.42) : 66);
+      var y;
+      if (isMap) {
+        y = el.stageCard.getBoundingClientRect().top + window.scrollY - 70;
+      } else {
+        y = el.winnerCard.getBoundingClientRect().top + window.scrollY - 66;
+      }
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     }, 140);
   }
