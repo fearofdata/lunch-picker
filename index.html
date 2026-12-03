@@ -1089,6 +1089,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       var out = [];
       list.forEach(function (p) {
         if (seen[p.id]) return;
+        if (/주점|유흐|주류/.test(String(p.category_name || ""))) return;
         seen[p.id] = 1;
         out.push(normalizePlace(p));
       });
@@ -1293,7 +1294,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
       var whoText = vetoers.length
         ? esc(vetoers.join(", ")) + " 님이 뺐어요"
         : (mine ? "내가 뺐어요" : "");
-      var walk = Math.max(1, Math.round(r.dist / 67));
+      var walk = Math.max(1, Math.round(r.dist / 75));
       return '<div class="rest' + (x.out ? " vetoed" : "") + '">' +
         '<div class="r-main">' +
           '<div class="r-name">' + esc(r.name) + badge + '</div>' +
@@ -1319,7 +1320,7 @@ input:focus{border-color:rgba(255,122,61,.6);box-shadow:0 0 0 3px rgba(255,122,6
     if (!w) { show(el.winnerCard, false); return; }
     show(el.winnerCard, true);
     el.wName.textContent = w.name;
-    var walk = Math.max(1, Math.round((w.dist || 0) / 67));
+    var walk = Math.max(1, Math.round((w.dist || 0) / 75));
     el.wMeta.textContent = (w.cats ? w.cats.join(" · ") : "") + (w.dist ? " · 도보 " + walk + "분 (" + w.dist + "m)" : "");
     el.wAddr.textContent = w.addr || "";
     el.wNaver.href = naverLink(w);
