@@ -1273,6 +1273,141 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   }
 
   /* ================================================================== */
+  /* 6-1. 시작 위치 자동 설정 (근처 주요 역 → 없으면 현재 위치)          */
+  /* ================================================================== */
+  var AUTO_GEO_TIMEOUT = 4500;   // 위치 확인 최대 대기(ms)
+  var AUTO_GEO_GIVE_UP = 8000;   // 자동 설정 전체 한도(ms)
+  var STATION_CODE = "SW8";      // 카카오 로컬 '지하철역' 카테고리
+  var STATION_RADIUS = 1000;     // 역 탐색 반경 1km
+  var autoLoc = {
+    started: false, running: false, settled: false,
+    manual: false, fromGps: false, noAutoLoad: false, watchdog: null
+  };
+
+  // "교대역 2호선" → "교대역", "강남역 신분당선" → "강남역"
+  function cleanStationName(raw) {
+    var n = String(raw || "").replace(/\s+/g, " ").trim();
+    var m = n.match(/^(.+?역)(?:\s|\(|$)/);
+    if (m) return m[1];
+    n = n.replace(/\(.*?\)/g, " ").replace(/\s*(수도권)?\s*[0-9]+호선.*$/, " ")
+         .replace(/\s*(신분당선|수인분당선|분당선|김포골드라인|공항철도|경의중앙선|경춘선|우이신설선|신림선)\s*$/, " ")
+         .replace(/\s+/g, " ").trim();
+    if (!n) return "";
+    return n.indexOf("역") < 0 ? n + "역" : n;
+  }
+
+  // 좌표 주변 1km 안에서 가장 가까운 지하철역 1곳
+  function nearestStation(lat, lng) {
+    return ensureKakao().then(function () {
+      return new Promise(function (resolve) {
+        var ps = new kakao.maps.services.Places();
+        ps.categorySearch(STATION_CODE, function (data, status) {
+          if (status !== kakao.maps.services.Status.OK || !data || !data.length) { resolve(null); return; }
+          var best = null;
+          for (var i = 0; i < data.length; i++) {
+            var d = Number(data[i].distance);
+            if (isNaN(d) || d > STATION_RADIUS) continue;
+            if (!best || d < best.dist) {
+              best = { lat: Number(data[i].y), lng: Number(data[i].x), dist: d, name: cleanStationName(data[i].place_name) };
+            }
+          }
+          resolve(best && best.name ? best : null);
+        }, {
+          location: new kakao.maps.LatLng(lat, lng),
+          radius: STATION_RADIUS,
+          sort: kakao.maps.services.SortBy.DISTANCE,
+          size: 10
+        });
+      });
+    }).catch(function () { return null; });
+  }
+
+  function autoLocStatus(text) { if (el.locText) el.locText.textContent = text; }
+
+  // 사용자가 직접 위치를 골랐으면 자동 설정 결과는 버린다
+  function markManualLoc() {
+    if (!autoLoc.settled) {
+      autoLoc.settled = true;
+      autoLoc.running = false;
+      autoLoc.manual = true;
+      clearTimeout(autoLoc.watchdog);
+    }
+    autoLoc.fromGps = false;
+  }
+
+  // 위치 자동 설정 결과가 이미 있으면 방을 만든 뒤 식당까지 자동으로 불러온다
+  function maybeAutoLoad() {
+    if (!S.center || S.loaded) return;
+    if (S.mode !== "host" || !S.room) return;
+    if (!autoLoc.fromGps || autoLoc.noAutoLoad) return;
+    setTimeout(function () {
+      if (!S.center || S.loaded || S.editing) return;
+      if (!autoLoc.fromGps || autoLoc.noAutoLoad) return;
+      loadRestaurants();
+    }, 700);
+  }
+
+  function autoStartLocation() {
+    if (autoLoc.started) return;
+    if (S.mode === "viewer" && S.room) return;   // 이미 있는 방 참여자는 진행자 위치를 따른다
+    autoLoc.started = true;
+    autoLoc.running = true;
+    el.loadBtn.disabled = true;
+    autoLocStatus("📡 근처 주요 역을 찾는 중…");
+
+    function settle(apply) {
+      if (autoLoc.settled) return;
+      autoLoc.settled = true;
+      autoLoc.running = false;
+      clearTimeout(autoLoc.watchdog);
+      if (autoLoc.manual) return;
+      apply();
+    }
+    function fallback(msg) {
+      settle(function () {
+        autoLoc.fromGps = false;
+        usePreset(0);   // 근처 역을 못 찾으면 교대역
+        if (msg) toast(msg);
+      });
+    }
+
+    autoLoc.watchdog = setTimeout(function () { fallback("위치 확인이 늦어 교대역에서 시작할게요"); }, AUTO_GEO_GIVE_UP);
+
+    if (!navigator.geolocation) { fallback("이 브라우저는 위치를 지원하지 않아 교대역에서 시작할게요"); return; }
+
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      if (autoLoc.settled) return;
+      var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
+      if (!lat || !lng) { fallback("위치를 읽지 못해 교대역에서 시작할게요"); return; }
+      autoLocStatus("📡 1km 안 역을 확인하는 중…");
+      nearestStation(lat, lng).then(function (st) {
+        if (autoLoc.settled) return;
+        if (st) {
+          settle(function () {
+            autoLoc.fromGps = true;
+            setCenter(st.lat, st.lng, st.name + " 인근");
+            toast(st.name + " 근처에서 시작할게요");
+            maybeAutoLoad();
+          });
+          return;
+        }
+        reverseLabel(lat, lng).then(function (label) {
+          if (autoLoc.settled) return;
+          settle(function () {
+            autoLoc.fromGps = true;
+            var name = (label && label !== "현재 위치") ? label + " 인근" : "현재 위치";
+            setCenter(lat, lng, name);
+            toast("근처 1km에 역이 없어 현재 위치에서 시작할게요");
+            maybeAutoLoad();
+          });
+        });
+      });
+    }, function () {
+      fallback("위치 권한이 없어 교대역에서 시작할게요");
+    }, { enableHighAccuracy: false, timeout: AUTO_GEO_TIMEOUT, maximumAge: 120000 });
+  }
+
+  /* ================================================================== */
   /* 7. 위치·반경 설정                                                  */
   /* ================================================================== */
   function renderPresets() {
@@ -1290,6 +1425,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   function usePreset(i) {
     var p = PRESETS[i];
     if (!p) return;
+    markManualLoc();
     el.searchResults.innerHTML = "";
     setCenter(p.lat, p.lng, p.label + " (불러오는 중…)");
     keywordSearch(p.q, 3).then(function (results) {
@@ -1325,6 +1461,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
   function useGps() {
     if (!navigator.geolocation) { toast("이 브라우저는 위치를 지원하지 않아요"); return; }
+    markManualLoc();
     toast("현재 위치를 확인하는 중…");
     navigator.geolocation.getCurrentPosition(function (pos) {
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
@@ -2544,6 +2681,14 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     renderAll();
     initRealtime();
     setTimeout(publishVeto, 900);
+    if (S.mode === "host") {
+      if (!S.center && autoLoc.running) {
+        autoLocStatus("📡 근처 주요 역을 찾는 중…");
+        el.loadBtn.disabled = true;
+      }
+      if (!autoLoc.started) autoStartLocation();
+      else maybeAutoLoad();
+    }
   }
 
   function applyName(raw) {
@@ -2599,6 +2744,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var list = el.searchResults._list || [];
     var r = list[Number(b.getAttribute("data-sr"))];
     if (!r) return;
+    markManualLoc();
     setCenter(r.y, r.x, r.place_name + " 인근");
     el.placeInput.value = r.place_name;
     el.searchResults.innerHTML = "";
@@ -2610,6 +2756,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var b = e.target.closest("[data-r]");
     if (!b) return;
     S.radius = Number(b.getAttribute("data-r"));
+    autoLoc.noAutoLoad = true;
     Array.prototype.forEach.call(el.radiusSeg.children, function (c) { c.classList.toggle("on", c === b); });
     if (S.center) el.locText.textContent = S.center.label + " · " + S.radius + "m";
     clickSound();
@@ -2858,6 +3005,16 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     if (S.room && S.mode === "viewer") {
       el.roomChip.hidden = false;
       el.roomChip.textContent = S.room;
+    }
+
+    // 시작 위치: 근처 주요 역 → 역이 없으면 현재 위치 (방 참여자는 진행자 위치를 따름)
+    autoStartLocation();
+
+    if (qs.get("debug") === "1") {
+      window.__LP_DEBUG = {
+        state: S, autoLoc: autoLoc, autoStartLocation: autoStartLocation,
+        nearestStation: nearestStation, cleanStationName: cleanStationName, setCenter: setCenter
+      };
     }
   }
 
