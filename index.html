@@ -1324,6 +1324,12 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
   function autoLocStatus(text) { if (el.locText) el.locText.textContent = text; }
 
+  // 역 이름이면 "교대역 3호선" → "교대역", 일반 장소면 그대로
+  function niceLabel(name) {
+    var n = String(name || "").trim();
+    return n.indexOf("역") >= 0 ? cleanStationName(n) : n;
+  }
+
   // 사용자가 직접 위치를 골랐으면 자동 설정 결과는 버린다
   function markManualLoc() {
     if (!autoLoc.settled) {
@@ -1431,7 +1437,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     keywordSearch(p.q, 3).then(function (results) {
       if (results && results.length) {
         var r = results[0];
-        setCenter(r.y, r.x, (r.place_name || p.label) + " 인근");
+        setCenter(r.y, r.x, ((niceLabel(r.place_name) || p.label)) + " 인근");
       } else {
         setCenter(p.lat, p.lng, p.label + " 인근");
       }
