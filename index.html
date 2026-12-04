@@ -3,393 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F2F4F6">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <title>런치 피커 · 점심 메뉴 소거 지도 추첨</title>
 <meta name="description" content="반경 안 식당을 팀원이 함께 소거하고, 지도 핀 스포트라이트나 룰렛으로 오늘 점심 한 곳을 정합니다.">
 <style>
 :root{
-  --bg:#F2F4F6;
+  --bg:#F5F6F8;
   --card:#FFFFFF;
-  --line:#EAEEF3;
+  --line:#E9EBEE;
   --line2:#F2F4F6;
-  --line3:#E5E8EB;
+  --line3:#E3E6EA;
   --txt:#191F28;
   --txt2:#4E5968;
   --muted:#8B95A1;
+  --ink:#191F28;
+  --accent:#FF5A36;
+  --accent-soft:#FFF0EC;
   --blue:#3182F6;
   --blue-soft:#E8F3FF;
-  --coral:#FF5A36;
-  --coral-soft:#FFEDE9;
-  --green:#03C75A;
-  --yellow:#FEE500;
-  --radius:22px;
-  --sh:0 2px 12px rgba(15,23,42,.04);
-  --sh-lg:0 14px 34px rgba(15,23,42,.10);
+  --coral:#E5442A;
+  --coral-soft:#FFF0EC;
+  --radius:16px;
+  --sh:0 1px 2px rgba(17,24,39,.035);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--txt);
-  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
-  font-size:15px;line-height:1.5;min-height:100dvh;letter-spacing:-.01em;
-  -webkit-font-smoothing:antialiased;
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:15px;line-height:1.55;min-height:100dvh;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
 }
 button,input,a{font-family:inherit;font-size:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-a{text-decoration:none}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{text-decoration:none;color:inherit}
 h1,h2,h3,p{margin:0}
-.wrap{max-width:520px;margin:0 auto;padding:0 16px 128px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 120px}
 
 /* ── top bar ─────────────────────────────────────────── */
 .topbar{
   position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
-  background:rgba(255,255,255,.88);
-  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
-  border-bottom:1px solid rgba(234,238,243,.9);
+  padding:calc(9px + env(safe-area-inset-top)) 16px 9px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
+  border-bottom:1px solid var(--line);
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand .logo{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;
-  background:#fff;border:1px solid var(--line);box-shadow:var(--sh);flex:0 0 auto;
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:var(--ink);color:#fff;flex:0 0 auto;
 }
-.brand .t{font-size:16px;font-weight:800;letter-spacing:-.45px;line-height:1.2;white-space:nowrap}
-.brand .sub{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:1.6px;margin-top:2px}
-.topright{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.brand .logo svg{width:18px;height:18px;display:block}
+.brand .t{font-size:16px;font-weight:700;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}
+.brand .sub{font-size:8.5px;font-weight:600;color:#9AA3AE;letter-spacing:1.3px;margin-top:2px}
+.topright{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .roomchip{
-  font-size:12.5px;font-weight:800;letter-spacing:2px;padding:7px 11px;border-radius:11px;
-  background:var(--blue-soft);color:var(--blue);
+  font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.1em;
+  padding:6px 9px;border-radius:7px;background:var(--line2);color:var(--txt2);
 }
-.dot{width:8px;height:8px;border-radius:50%;background:#D1D6DB;transition:.25s}
-.dot.on{background:var(--green);box-shadow:0 0 0 3px rgba(3,199,90,.14)}
-.dot.wait{background:#FFB020;box-shadow:0 0 0 3px rgba(255,176,32,.16)}
-.iconbtn{width:36px;height:36px;border-radius:12px;background:var(--line2);display:grid;place-items:center;font-size:15px;transition:transform .1s}
-.iconbtn:active{transform:scale(.92)}
+.dot{width:6px;height:6px;border-radius:50%;background:#D1D6DB;transition:.25s}
+.dot.on{background:#12B76A;box-shadow:0 0 0 3px rgba(18,183,106,.14)}
+.dot.wait{background:#F79009;box-shadow:0 0 0 3px rgba(247,144,9,.14)}
+.iconbtn{width:34px;height:34px;border-radius:9px;background:var(--line2);display:grid;place-items:center;color:var(--txt2);transition:background .15s,transform .1s}
+.iconbtn svg{width:17px;height:17px;display:block}
+.iconbtn:active{transform:scale(.94);background:#E9EBEE}
 
 /* ── cards ───────────────────────────────────────────── */
 .card{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-  padding:18px;margin-top:12px;box-shadow:var(--sh);
+  padding:18px;margin-top:10px;
 }
-.card h2{font-size:16px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:7px}
-.card .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.55}
+.card h2{font-size:16px;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:6px;line-height:1.35}
+.card .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6;letter-spacing:-.005em}
 .sec-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cnt{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:4px}
+.cnt{font-size:11.5px;color:var(--muted);font-weight:500;margin-left:5px;font-variant-numeric:tabular-nums}
 
 /* ── buttons ─────────────────────────────────────────── */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:11px 14px;border-radius:14px;font-weight:700;font-size:14px;
+  padding:10px 13px;border-radius:10px;font-weight:600;font-size:13.5px;letter-spacing:-.01em;
   background:#fff;border:1px solid var(--line3);color:var(--txt2);
-  transition:transform .1s,background .15s;white-space:nowrap;
+  transition:transform .1s,background .15s,opacity .15s;white-space:nowrap;
 }
-.btn:active{transform:scale(.98)}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(49,130,246,.24)}
-.btn.primary.big{width:100%;padding:16px;font-size:16.5px;font-weight:800;border-radius:16px}
+.btn svg{width:16px;height:16px;flex:0 0 auto}
+.btn:active{transform:scale(.985);opacity:.9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.btn.primary.big{width:100%;padding:16px;font-size:16px;font-weight:700;letter-spacing:-.025em;border-radius:14px}
+.btn.primary.big svg{width:18px;height:18px}
 .btn.ghost{background:var(--line2);border-color:transparent;color:var(--txt2)}
-.btn.small{padding:8px 13px;font-size:12.5px;border-radius:999px;font-weight:700}
-.btn:disabled{opacity:.4;box-shadow:none}
+.btn.small{padding:8px 11px;font-size:12.5px;border-radius:9px;font-weight:600;background:#fff;border:1px solid var(--line3);color:var(--txt2)}
+.btn.small svg{width:14px;height:14px}
+.btn:disabled{opacity:.35;transform:none}
 
 /* ── inputs ──────────────────────────────────────────── */
 input[type=text],input[type=tel],input:not([type]){
-  width:100%;padding:13px 14px;border-radius:14px;background:var(--line2);
-  border:1px solid transparent;color:var(--txt);font-size:16px;outline:none;transition:.15s;
+  width:100%;padding:14px;border-radius:12px;background:var(--line2);
+  border:1px solid transparent;color:var(--txt);font-size:16px;outline:none;transition:.15s;letter-spacing:-.01em;
 }
-input::placeholder{color:#A9B1BA}
-input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,130,246,.12)}
+input::placeholder{color:#A2ABB5;letter-spacing:-.005em}
+input:focus{background:#fff;border-color:var(--ink);box-shadow:0 0 0 3px rgba(25,31,40,.06)}
 
 /* ── setup ───────────────────────────────────────────── */
 .locrow{display:flex;gap:8px;margin-top:14px}
 .locrow .gps{flex:0 0 auto}
 .searchbox{position:relative;flex:1;display:flex}
-.searchbox input{padding-right:46px}
+.searchbox input{padding-right:48px}
 .searchbox .go{
-  position:absolute;right:5px;top:5px;bottom:5px;width:38px;border-radius:10px;
-  background:#fff;display:grid;place-items:center;font-size:14px;
-  box-shadow:0 1px 4px rgba(15,23,42,.06);
+  position:absolute;right:5px;top:5px;bottom:5px;width:38px;border-radius:8px;
+  background:#fff;display:grid;place-items:center;color:var(--txt2);
+  border:1px solid var(--line);transition:.15s;
 }
+.searchbox .go svg{width:16px;height:16px}
+.searchbox .go:active{background:var(--line2)}
 .results{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .result{
-  text-align:left;padding:12px 14px;border-radius:14px;background:#fff;
+  text-align:left;padding:11px 13px;border-radius:10px;background:#fff;
   border:1px solid var(--line);font-size:13px;transition:.15s;
 }
 .result:active{background:var(--line2)}
-.result b{display:block;font-size:14px;font-weight:700}
-.result span{color:var(--muted);font-size:11.5px}
+.result b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}
+.result span{color:var(--muted);font-size:11.5px;letter-spacing:-.005em}
 
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{
-  padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  padding:8px 11px;border-radius:8px;font-size:13px;font-weight:600;letter-spacing:-.015em;
   background:var(--line2);border:1px solid transparent;color:var(--txt2);
   transition:background .16s,color .16s,border-color .16s;
   display:inline-flex;align-items:center;gap:5px;
 }
-.chip:active{transform:scale(.96)}
+.chip:active{transform:scale(.97)}
 .chip.on{
-  background:var(--coral-soft);border-color:rgba(255,90,54,.22);color:var(--coral);
-  text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(255,90,54,.55);
+  background:var(--ink);border-color:var(--ink);color:#fff;
+  text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.5);
 }
-.chip .n{font-size:10.5px;font-weight:800;opacity:.6}
+.chip .n{font-size:10px;font-weight:600;opacity:.5;font-variant-numeric:tabular-nums}
 
 .loclabel{
-  display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 12px;border-radius:12px;
-  background:#F7F9FB;border:1px solid var(--line2);font-size:12.5px;font-weight:700;color:var(--txt2);
+  display:flex;align-items:center;gap:7px;margin-top:12px;padding:10px 12px;border-radius:10px;
+  background:#F7F8FA;border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--txt2);
+  letter-spacing:-.01em;
 }
-.loclabel .pin{font-size:13px}
+.loclabel .locpin{display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
+.loclabel .locpin svg{width:14px;height:14px}
+#locText{font-variant-numeric:tabular-nums}
 
 .segrow{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:12px}
-.segrow .label{font-size:12.5px;color:var(--muted);font-weight:700}
-.seg{display:flex;background:var(--line2);border-radius:999px;padding:4px;gap:2px}
-.seg button{padding:8px 15px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);transition:.16s}
-.seg button.on{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(49,130,246,.28)}
+.segrow .label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.01em}
+.seg{display:flex;background:var(--line2);border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);transition:.16s;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.seg button.on{background:#fff;color:var(--txt);box-shadow:0 1px 2px rgba(17,24,39,.07)}
 
 /* ── room ────────────────────────────────────────────── */
 .roomhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.roomhead .k{font-size:9.5px;letter-spacing:1.6px;color:var(--muted);font-weight:800}
-.roomhead .code{font-size:28px;font-weight:800;letter-spacing:5px;line-height:1.15;color:var(--txt);margin-top:2px}
-.roomloc{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.45}
-.people{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:58%}
+.roomhead .k{font-size:9px;letter-spacing:1.4px;color:#9AA3AE;font-weight:600}
+.roomhead .code{font-size:28px;font-weight:700;letter-spacing:.16em;line-height:1.2;color:var(--txt);margin-top:3px;font-variant-numeric:tabular-nums}
+.roomloc{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:4px;line-height:1.5;letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.people{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:58%}
 .pchip{
-  font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;
-  background:var(--line2);color:var(--txt2);display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:600;padding:5px 8px;border-radius:7px;
+  background:var(--line2);color:var(--txt2);display:inline-flex;align-items:center;gap:5px;letter-spacing:-.01em;
 }
-.pchip.host{background:var(--blue-soft);color:var(--blue)}
-.pchip.me{box-shadow:inset 0 0 0 1.5px rgba(49,130,246,.35)}
-.pchip .live{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.pchip.host{background:#EDEFF2;color:var(--txt)}
+.pchip.me{box-shadow:inset 0 0 0 1px #C9D0D8}
+.pchip .live{width:4px;height:4px;border-radius:50%;background:#12B76A;flex:0 0 auto}
+.hosttag{font-size:9px;font-weight:700;color:var(--muted);background:#fff;border-radius:4px;padding:1px 4px;letter-spacing:0}
 .copyrow{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
 
 /* ── stage / wheel ───────────────────────────────────── */
-.stage{padding:16px 12px 18px;overflow:hidden}
-.stagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px}
-.stagehead b{font-size:14px;font-weight:800;letter-spacing:-.3px}
-.stagehead span{font-size:12px;font-weight:700;color:var(--muted)}
-.wheel-wrap{display:flex;justify-content:center;align-items:center;width:100%;padding:12px 0 8px}
+.stage{padding:14px 12px 16px;overflow:hidden}
+.stagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px;margin-top:12px}
+.stagehead b{font-size:14px;font-weight:700;letter-spacing:-.025em}
+.stagehead span{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.wheel-wrap{display:flex;justify-content:center;align-items:center;width:100%;padding:10px 0 6px}
 #wheel{
   width:100%;max-width:320px;aspect-ratio:1 / 1;height:auto;
   display:block;margin:0 auto;touch-action:manipulation;
 }
 .startbar{display:flex;gap:8px;margin-top:8px}
 .btn.start{
-  flex:1;width:100%;padding:16px;border-radius:16px;font-size:17px;font-weight:800;letter-spacing:.3px;
-  background:var(--blue);color:#fff;border:0;box-shadow:0 10px 24px rgba(49,130,246,.28);
+  flex:1;width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:700;letter-spacing:-.025em;
+  background:var(--ink);color:#fff;border:0;
 }
-.btn.start:active{transform:scale(.985)}
-.btn.start:disabled{background:#D8DDE3;color:#fff;box-shadow:none}
-.stagefoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 6px;font-size:11.5px;color:var(--muted);font-weight:600}
-.revivetip{color:var(--coral);font-weight:800}
+.btn.start:active{transform:scale(.99);opacity:.92}
+.btn.start:disabled{background:#E3E6EA;color:#9AA3AE;opacity:1}
+.stagefoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 6px;font-size:11.5px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.revivetip{color:var(--coral);font-weight:600}
 
 /* ── draw mode / map spotlight ───────────────────────── */
-.modeseg{display:flex;gap:3px;background:var(--line2);border-radius:999px;padding:4px;margin:0 6px 12px}
+.modeseg{display:flex;gap:2px;background:var(--line2);border-radius:10px;padding:3px;margin:0 2px}
 .modeseg button{
-  flex:1;padding:9px 8px;border-radius:999px;font-size:13px;font-weight:800;color:var(--muted);
-  letter-spacing:-.2px;transition:background .16s,color .16s,box-shadow .16s;
+  flex:1;padding:9px 8px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);
+  letter-spacing:-.015em;transition:background .16s,color .16s,box-shadow .16s;
 }
-.modeseg button.on{background:#fff;color:var(--txt);box-shadow:0 2px 8px rgba(15,23,42,.10)}
+.modeseg button.on{background:#fff;color:var(--txt);box-shadow:0 1px 2px rgba(17,24,39,.07)}
 .mapwrap{
-  position:relative;margin:0 4px;border-radius:18px;overflow:hidden;
-  border:1px solid var(--line3);background:#F7F9FB;
+  position:relative;margin:12px 2px 0;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line3);background:#F7F8FA;
 }
-#mapBox{width:100%;height:340px;background:#F7F9FB}
+#mapBox{width:100%;height:340px;background:#F7F8FA}
 @media (min-width:480px){ #mapBox{height:380px} }
 .mapbanner{
-  position:absolute;left:9px;right:9px;bottom:9px;z-index:6;display:flex;align-items:center;gap:9px;
-  padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.95);
-  border:1px solid rgba(234,238,243,.9);box-shadow:0 8px 22px rgba(15,23,42,.16);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  transition:box-shadow .18s,border-color .18s;
+  position:absolute;left:8px;right:8px;bottom:8px;z-index:6;display:flex;align-items:center;gap:9px;
+  padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.97);
+  border:1px solid var(--line);box-shadow:0 4px 16px rgba(17,24,39,.10);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:border-color .18s;
 }
 .mapbanner .mb-emoji{
-  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;
-  background:var(--blue-soft);flex:0 0 auto;transition:background .18s;
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  background:var(--line2);color:var(--txt2);flex:0 0 auto;transition:background .18s,color .18s;
 }
+.mapbanner .mb-emoji svg{width:16px;height:16px}
 .mapbanner .mb-body{min-width:0;flex:1}
-.mapbanner .mb-name{font-size:13.5px;font-weight:800;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mapbanner .mb-meta{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mapbanner.live{border-color:rgba(255,90,54,.45);box-shadow:0 8px 22px rgba(255,90,54,.22)}
-.mapbanner.live .mb-emoji{background:var(--coral-soft)}
-.mapbanner.win{border-color:rgba(255,90,54,.55);box-shadow:0 10px 26px rgba(255,90,54,.28)}
-.mapbanner.win .mb-emoji{background:var(--coral-soft)}
-.mapbanner.win .mb-name{color:var(--coral)}
-.cpin{font-size:18px;line-height:1;filter:drop-shadow(0 2px 4px rgba(15,23,42,.35))}
-.pin{
-  width:11px;height:11px;border-radius:50%;background:var(--blue);border:2px solid #fff;
-  box-shadow:0 2px 6px rgba(15,23,42,.28);transition:background .15s,opacity .15s;
+.mapbanner .mb-name{font-size:13.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapbanner .mb-meta{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mapbanner.live{border-color:#FFD3C7}
+.mapbanner.live .mb-emoji{background:var(--accent-soft);color:var(--accent)}
+.mapbanner.win{border-color:#FFC4B5}
+.mapbanner.win .mb-emoji{background:var(--accent-soft);color:var(--accent)}
+.mapbanner.win .mb-name{color:var(--txt)}
+.cpin{
+  width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ink);
+  box-shadow:0 1px 4px rgba(17,24,39,.22);
 }
-.pin.out{background:#C2C9D1;opacity:.7;box-shadow:0 1px 3px rgba(15,23,42,.14)}
+.pin{
+  width:12px;height:12px;border-radius:50%;background:var(--ink);border:2.5px solid #fff;
+  box-shadow:0 1px 4px rgba(17,24,39,.28);transition:background .15s,opacity .15s;
+}
+.pin.out{background:#C6CDD5;opacity:.6;box-shadow:0 1px 2px rgba(17,24,39,.12)}
 .spotmark{position:relative;width:0;height:0}
 .spotmark .sring{
   position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;
-  border:3px solid var(--coral);box-shadow:0 0 0 7px rgba(255,90,54,.16);
+  border:3px solid var(--accent);box-shadow:0 0 0 6px rgba(255,90,54,.14);
   animation:spotPulse 1.05s ease-in-out infinite;
 }
 @keyframes spotPulse{
-  0%,100%{transform:scale(1);box-shadow:0 0 0 7px rgba(255,90,54,.16)}
-  50%{transform:scale(1.12);box-shadow:0 0 0 11px rgba(255,90,54,.10)}
+  0%,100%{transform:scale(1);box-shadow:0 0 0 6px rgba(255,90,54,.14)}
+  50%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(255,90,54,.08)}
 }
 .spotmark .sbubble{
   position:absolute;left:0;bottom:30px;transform:translateX(-50%);
-  background:#191F28;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.2px;
-  padding:5px 9px;border-radius:9px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  box-shadow:0 6px 16px rgba(15,23,42,.28);
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:-.015em;
+  padding:5px 9px;border-radius:7px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 4px 12px rgba(17,24,39,.22);
 }
 .spotmark .sbubble::after{
   content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;
-  transform:translateX(-50%) rotate(45deg);background:#191F28;border-radius:1px;
+  transform:translateX(-50%) rotate(45deg);background:var(--ink);border-radius:1px;
 }
 
 /* ── winner ──────────────────────────────────────────── */
 .winner{
-  position:relative;overflow:hidden;margin-top:12px;padding:20px;background:#fff;
-  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh-lg);
-}
-.winner::before{
-  content:"";position:absolute;left:0;right:0;top:0;height:4px;
-  background:linear-gradient(90deg,#FFB03A,#FF5A36 55%,#FF8A5B);
+  position:relative;overflow:hidden;margin-top:10px;padding:20px;background:#fff;
+  border:1px solid var(--line);border-radius:var(--radius);
 }
 .w-eyebrow{
-  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px;
-  color:var(--coral);background:var(--coral-soft);padding:5px 10px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.01em;
+  color:var(--accent);
 }
-.w-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
-.badge{font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:8px;background:var(--line2);color:var(--txt2)}
-.badge.walk{background:var(--blue-soft);color:var(--blue)}
-.w-name{font-size:26px;font-weight:800;letter-spacing:-.9px;line-height:1.22;margin-top:8px;word-break:keep-all;overflow-wrap:anywhere}
-.w-addr{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
-.btn.nv{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 5px 14px rgba(3,199,90,.22)}
-.btn.kk{background:var(--yellow);color:#3A3000;border-color:#F2DA00}
-.btn.tel{background:var(--line2);color:var(--txt2);border-color:transparent}
+.w-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.w-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.badge{font-size:11.5px;font-weight:600;padding:4px 8px;border-radius:6px;background:#F5F6F8;color:var(--txt2);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.badge.walk{background:#F1F3F5;color:var(--txt2)}
+.w-name{font-size:27px;font-weight:700;letter-spacing:-.04em;line-height:1.25;margin-top:8px;word-break:keep-all;overflow-wrap:anywhere}
+.w-addr{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5;letter-spacing:-.005em}
+.btn.nv{background:#03C75A;color:#fff;border-color:#03C75A;font-weight:700}
+.btn.kk{background:#FEE500;color:#191F28;border-color:#F2DA00;font-weight:700}
+.btn.tel{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
 #redrawBtn{margin-top:10px;width:100%;font-size:13px}
 
 /* 우승 카드 액션 */
-.rsv{margin-top:14px;padding:11px 12px;border-radius:14px;background:#F7F9FB;border:1px solid var(--line2)}
+.rsv{margin-top:14px;padding:12px;border-radius:12px;background:#F7F8FA;border:1px solid var(--line2)}
 .rsv .rr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rsv .rr + .rr{margin-top:7px}
-.rsv .rl{font-size:11px;font-weight:800;color:var(--muted);flex:0 0 26px}
-.pick{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;color:var(--txt2);border:1px solid var(--line3);transition:.15s}
-.pick:active{transform:scale(.96)}
-.pick.on{background:var(--blue-soft);color:var(--blue);border-color:rgba(49,130,246,.4)}
+.rsv .rr + .rr{margin-top:8px}
+.rsv .rl{font-size:11px;font-weight:600;color:var(--muted);flex:0 0 26px;letter-spacing:-.01em}
+.pick{padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:600;background:#fff;color:var(--txt2);border:1px solid var(--line3);transition:.15s;font-variant-numeric:tabular-nums}
+.pick:active{transform:scale(.97)}
+.pick.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .w-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .btn.phone{
-  width:100%;padding:15px;border-radius:16px;font-size:15.5px;font-weight:800;letter-spacing:-.3px;
-  background:var(--blue);color:#fff;border:0;box-shadow:0 8px 20px rgba(49,130,246,.26);
+  width:100%;padding:15px;border-radius:12px;font-size:15.5px;font-weight:700;letter-spacing:-.025em;
+  background:var(--ink);color:#fff;border:0;
 }
 .btn.pickle{
-  width:100%;padding:15px;border-radius:16px;font-size:15.5px;font-weight:800;letter-spacing:-.3px;
-  background:linear-gradient(135deg,#12A85A,#03C75A);color:#fff;border:0;box-shadow:0 8px 20px rgba(3,199,90,.26);
+  width:100%;padding:15px;border-radius:12px;font-size:15.5px;font-weight:700;letter-spacing:-.025em;
+  background:var(--line2);color:var(--txt);border:0;
 }
 .btn.shout{
-  width:100%;padding:13px;border-radius:14px;font-size:13.5px;font-weight:800;
-  background:var(--line2);color:var(--txt2);border:0;
+  width:100%;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;letter-spacing:-.02em;
+  background:#fff;color:var(--txt2);border:1px solid var(--line3);
 }
-.btn.phone:active,.btn.pickle:active,.btn.shout:active{transform:scale(.985)}
-.ahint{font-size:10.5px;font-weight:600;color:var(--muted);text-align:center;margin:-2px 0 2px;line-height:1.45}
-.phonebox{margin-top:2px;padding:15px 14px;border-radius:16px;background:#F7F9FB;border:1px solid var(--line2)}
-.pb-num{font-size:23px;font-weight:800;letter-spacing:-.6px;text-align:center;color:var(--txt);line-height:1.2}
-.pb-num small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0;margin-top:4px}
+.btn.phone:active,.btn.pickle:active,.btn.shout:active{transform:scale(.99);opacity:.92}
+.ahint{font-size:10.5px;font-weight:500;color:var(--muted);text-align:center;margin:-2px 0 2px;line-height:1.5;letter-spacing:-.005em}
+.phonebox{margin-top:2px;padding:15px 14px;border-radius:12px;background:#F7F8FA;border:1px solid var(--line2)}
+.pb-num{font-size:23px;font-weight:700;letter-spacing:-.02em;text-align:center;color:var(--txt);line-height:1.2;font-variant-numeric:tabular-nums}
+.pb-num small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:-.005em;margin-top:5px}
 .pb-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
-.pb-row .btn{padding:11px 6px;font-size:12.5px;font-weight:800;border-radius:12px}
-.pb-note{font-size:10.5px;color:var(--muted);margin-top:9px;text-align:center;line-height:1.5;font-weight:600}
+.pb-row .btn{padding:11px 6px;font-size:12.5px;font-weight:600;border-radius:10px}
+.pb-note{font-size:10.5px;color:var(--muted);margin-top:9px;text-align:center;line-height:1.5;font-weight:500;letter-spacing:-.005em}
 .fb{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
-.fb .fl2{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:1px}
-.fbp{padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;background:#fff;border:1px solid var(--line3);color:var(--txt2)}
-.fbp:active{transform:scale(.96)}
-.fbp.on{background:#E7F7EE;border-color:rgba(3,199,90,.4);color:#0E9F4E}
-.fbp.on.bad{background:var(--coral-soft);border-color:rgba(255,90,54,.35);color:var(--coral)}
+.fb .fl2{font-size:11.5px;font-weight:600;color:var(--muted);margin-right:1px;letter-spacing:-.01em}
+.fbp{padding:8px 11px;border-radius:8px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line3);color:var(--txt2);display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.fbp svg{width:14px;height:14px}
+.fbp:active{transform:scale(.97)}
+.fbp.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fbp.on.bad{background:var(--accent-soft);border-color:#FFD3C7;color:var(--coral)}
 
 /* 오늘의 조건 · 추천 덱 */
 .frow{display:flex;align-items:flex-start;gap:9px;margin-top:13px}
-.frow > .fl{font-size:11.5px;font-weight:800;color:var(--muted);flex:0 0 26px;padding-top:8px;letter-spacing:-.2px}
+.frow > .fl{font-size:11.5px;font-weight:600;color:var(--muted);flex:0 0 26px;padding-top:9px;letter-spacing:-.01em}
 .fchips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
-.fchip{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--line2);color:var(--txt2);border:1px solid transparent;transition:.15s}
-.fchip:active{transform:scale(.96)}
-.fchip.on{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(49,130,246,.26)}
+.fchip{padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:600;background:var(--line2);color:var(--txt2);border:1px solid transparent;transition:.15s;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.fchip:active{transform:scale(.97)}
+.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .deckhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:15px;border-top:1px solid var(--line2)}
-.deckhead b{font-size:13.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
-.dc{font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:999px}
-.linkbtn{font-size:11.5px;font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:2px;padding:2px}
+.deckhead b{font-size:13.5px;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:6px}
+.dc{font-size:11px;font-weight:600;color:var(--txt2);background:var(--line2);padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.linkbtn{font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:2px;padding:2px;letter-spacing:-.01em}
 .deck{margin-top:4px}
-.dk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.dk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .dk:last-child{border-bottom:0}
-.dk .dk-i{width:18px;flex:0 0 auto;font-size:11px;font-weight:800;color:#B0B8C1;text-align:center}
+.dk .dk-i{width:18px;flex:0 0 auto;font-size:11px;font-weight:600;color:#B0B8C1;text-align:center;font-variant-numeric:tabular-nums}
 .dk .dk-m{flex:1;min-width:0}
-.dk .dk-n{font-size:13.5px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:5px;min-width:0}
+.dk .dk-n{font-size:13.5px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:5px;min-width:0}
 .dk .dk-n em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk .dk-s{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk .vbtn{padding:6px 11px;font-size:11.5px;flex:0 0 auto}
+.dk .dk-s{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.dk .vbtn{padding:6px 10px;font-size:11.5px;flex:0 0 auto}
 .dk.gone .dk-n em{text-decoration:line-through;color:var(--muted)}
-.tagx{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--line2);color:var(--muted);flex:0 0 auto}
-.tagx.like{background:#E7F7EE;color:#0E9F4E}
-.tagx.rev2{background:#FFF6E0;color:#B7791F}
-.prefnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:var(--muted);font-weight:600;line-height:1.5}
-.prefpanel{margin-top:10px;padding:11px 13px;border-radius:14px;background:#F7F9FB;border:1px solid var(--line2)}
-.prefpanel .pi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:12px;color:var(--txt2)}
-.prefpanel .pi .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.prefpanel .pi b{font-size:10px;font-weight:800;color:var(--muted);background:#fff;border-radius:6px;padding:2px 6px;flex:0 0 auto;margin-left:6px}
-.fnote{font-size:11px;color:var(--muted);margin-top:10px;font-weight:600;line-height:1.5}
+.tagx{font-size:9.5px;font-weight:600;padding:2px 5px;border-radius:5px;background:var(--line2);color:var(--muted);flex:0 0 auto;letter-spacing:-.005em}
+.tagx.like{background:#EDEFF2;color:var(--txt2)}
+.tagx.rev2{background:var(--accent-soft);color:var(--coral)}
+.prefnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:11px;color:var(--muted);font-weight:500;line-height:1.5;font-variant-numeric:tabular-nums}
+.prefpanel{margin-top:10px;padding:4px 12px;border-radius:12px;background:#F7F8FA;border:1px solid var(--line2)}
+.prefpanel .pi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:12px;color:var(--txt2);border-bottom:1px solid var(--line2)}
+.prefpanel .pi:last-child{border-bottom:0}
+.prefpanel .pi .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;letter-spacing:-.01em}
+.prefpanel .pi b{font-size:10px;font-weight:600;color:var(--muted);background:#fff;border-radius:5px;padding:2px 6px;flex:0 0 auto;margin-left:6px;letter-spacing:-.005em}
+.fnote{font-size:11px;color:var(--muted);margin-top:10px;font-weight:500;line-height:1.5;letter-spacing:-.005em}
 .fnote.warn{color:var(--coral)}
 
 /* ── list ────────────────────────────────────────────── */
-.tabs{display:flex;gap:2px;background:var(--line2);padding:3px;border-radius:999px}
-.tabs button{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted);transition:.15s}
-.tabs button.on{background:#fff;color:var(--txt);box-shadow:0 1px 4px rgba(15,23,42,.10)}
-#restList{margin-top:6px}
+.tabs{display:flex;gap:2px;background:var(--line2);padding:3px;border-radius:9px}
+.tabs button{padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);transition:.15s;letter-spacing:-.01em}
+.tabs button.on{background:#fff;color:var(--txt);box-shadow:0 1px 2px rgba(17,24,39,.07)}
+#restList{margin-top:4px}
 .rest{
   display:flex;gap:12px;align-items:center;justify-content:space-between;
-  padding:13px 2px;border-bottom:1px solid var(--line2);
+  padding:14px 2px;border-bottom:1px solid var(--line2);
 }
 .rest:last-child{border-bottom:0}
-.rest.vetoed{opacity:.5}
-.rest.spot{background:linear-gradient(90deg,rgba(232,243,255,.95),rgba(232,243,255,.2))}
-.rest.spot .r-name{color:var(--blue)}
+.rest.vetoed{opacity:.45}
+.rest.spot{background:#F7F8FA;box-shadow:inset 2px 0 0 var(--accent);border-radius:8px;padding-left:10px}
 .rest .r-main{min-width:0;flex:1}
-.rest .r-name{font-size:15px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.r-name .out{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--coral-soft);color:var(--coral)}
-.r-name .rev{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:#FFF6E0;color:#B7791F}
-.rest .r-meta{font-size:12px;color:var(--txt2);margin-top:3px}
-.rest .r-addr{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rest .r-veto{font-size:11px;color:var(--coral);margin-top:4px;font-weight:700}
-.rest .r-actions{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:0 0 auto}
-.vbtn{padding:8px 13px;border-radius:999px;font-size:12px;font-weight:800;background:var(--line2);color:var(--txt2);transition:.15s}
-.vbtn.on{background:var(--coral-soft);color:var(--coral)}
-.vbtn:active{transform:scale(.95)}
-.mini{font-size:11px;color:var(--muted);font-weight:700;padding:2px 4px}
-.empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.rest .r-name{font-size:15px;font-weight:600;letter-spacing:-.025em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.r-name .out{font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--line2);color:var(--muted);letter-spacing:-.005em}
+.r-name .rev{font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--accent-soft);color:var(--coral);letter-spacing:-.005em}
+.rest .r-meta{font-size:12px;color:var(--txt2);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.rest .r-addr{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em}
+.rest .r-veto{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500;letter-spacing:-.005em}
+.rest .r-actions{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:0 0 auto}
+.vbtn{padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line3);color:var(--txt2);transition:.15s;letter-spacing:-.01em}
+.vbtn.on{background:var(--line2);border-color:transparent;color:var(--muted)}
+.vbtn:active{transform:scale(.97)}
+.mini{font-size:11px;color:var(--muted);font-weight:500;padding:2px 4px;letter-spacing:-.005em}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;letter-spacing:-.01em}
 
 /* ── react bar ───────────────────────────────────────── */
 .reactbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;justify-content:center;gap:8px;
-  padding:10px 16px calc(12px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.9);
-  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;justify-content:center;gap:2px;
+  padding:7px 12px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
   border-top:1px solid var(--line);
 }
 .reactbar .rbtn{
-  width:46px;height:46px;border-radius:15px;font-size:22px;line-height:1;
-  background:#fff;border:1px solid var(--line);box-shadow:var(--sh);
-  display:grid;place-items:center;transition:transform .1s;
+  width:44px;height:44px;border-radius:11px;font-size:20px;line-height:1;
+  background:transparent;border:0;
+  display:grid;place-items:center;transition:transform .1s,background .15s;
 }
-.reactbar .rbtn:active{transform:scale(.9)}
+.reactbar .rbtn:active{transform:scale(.9);background:var(--line2)}
 
 /* ── overlays ────────────────────────────────────────── */
 .overlay{
   position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;
-  background:rgba(25,31,40,.44);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  background:rgba(17,24,39,.44);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
 }
 .overlay[hidden]{display:none}
 .modal{
   width:100%;max-width:400px;background:#fff;border:1px solid var(--line);
-  border-radius:26px;padding:24px;box-shadow:0 30px 70px rgba(15,23,42,.22);
+  border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(17,24,39,.20);
 }
-.modal .eyebrow{font-size:10.5px;letter-spacing:2.2px;color:var(--blue);font-weight:800}
-.modal h2{font-size:22px;font-weight:800;letter-spacing:-.7px;margin-top:8px;line-height:1.28}
-.modal .sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.55}
+.modal .eyebrow{font-size:10px;letter-spacing:2px;color:#9AA3AE;font-weight:600}
+.modal h2{font-size:22px;font-weight:700;letter-spacing:-.035em;margin-top:9px;line-height:1.3}
+.modal .sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;letter-spacing:-.01em}
 .modal input{margin-top:18px}
 .modal .btn.primary{margin-top:12px}
-.modal .note{font-size:12px;color:var(--coral);margin-top:10px;min-height:16px}
+.modal .note{font-size:12px;color:var(--coral);margin-top:10px;min-height:16px;letter-spacing:-.01em}
 .joinrow{display:flex;gap:7px;margin-top:10px}
-.joinrow input{flex:1;text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800;font-size:20px}
+.joinrow input{flex:1;text-transform:uppercase;letter-spacing:.5em;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 .joinrow .btn{flex:0 0 auto}
 .shake{animation:shake .32s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
@@ -397,41 +414,42 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 /* ── fx ──────────────────────────────────────────────── */
 #confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
 #fx{position:fixed;inset:0;z-index:65;pointer-events:none;overflow:hidden}
-.bubble{position:absolute;font-size:34px;animation:floatUp 2.1s ease-out forwards;will-change:transform,opacity}
+.bubble{position:absolute;font-size:30px;animation:floatUp 2.1s ease-out forwards;will-change:transform,opacity}
 @keyframes floatUp{
   0%{transform:translateY(0) scale(.6);opacity:0}
-  12%{transform:translateY(-16px) scale(1.18);opacity:1}
-  100%{transform:translateY(-230px) scale(.95) rotate(8deg);opacity:0}
+  12%{transform:translateY(-16px) scale(1.1);opacity:1}
+  100%{transform:translateY(-230px) scale(.92) rotate(8deg);opacity:0}
 }
 .toast{
-  position:fixed;left:50%;bottom:90px;transform:translate(-50%,14px);z-index:90;
-  background:#191F28;color:#fff;padding:11px 18px;border-radius:999px;
-  font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;
-  box-shadow:0 10px 26px rgba(15,23,42,.24);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+  position:fixed;left:50%;bottom:88px;transform:translate(-50%,12px);z-index:90;
+  background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;
+  font-size:13px;font-weight:500;letter-spacing:-.01em;opacity:0;pointer-events:none;transition:.22s;
+  box-shadow:0 8px 24px rgba(17,24,39,.20);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.flash{position:fixed;inset:0;z-index:69;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,235,200,.55),transparent 62%);opacity:0}
+.flash{position:fixed;inset:0;z-index:69;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.6),transparent 62%);opacity:0}
 .flash.on{animation:flashOut .55s ease-out}
 @keyframes flashOut{0%{opacity:.8}100%{opacity:0}}
 
 .waitcard{text-align:center;padding:34px 18px}
-.waitcard .big{font-size:40px;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}
-.waitcard b{display:block;margin-top:14px;font-size:16px;font-weight:800}
-.waitcard p{color:var(--muted);font-size:12.5px;margin-top:6px}
+.spinner{width:26px;height:26px;border-radius:50%;border:2px solid var(--line3);border-top-color:var(--ink);animation:spin .9s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.waitcard b{display:block;margin-top:16px;font-size:15px;font-weight:700;letter-spacing:-.025em}
+.waitcard p{color:var(--muted);font-size:12.5px;margin-top:6px;letter-spacing:-.01em}
 .errbox{
-  font-size:12.5px;color:#D93A1E;background:var(--coral-soft);border:1px solid rgba(255,90,54,.2);
-  border-radius:12px;padding:11px;margin-top:10px;line-height:1.5;
+  font-size:12.5px;color:var(--coral);background:var(--accent-soft);border:1px solid #FFD9CF;
+  border-radius:10px;padding:11px;margin-top:10px;line-height:1.55;letter-spacing:-.01em;
 }
-.foot{text-align:center;font-size:10.5px;color:var(--muted);margin-top:20px;line-height:1.7}
+.foot{text-align:center;font-size:10.5px;color:var(--muted);margin-top:20px;line-height:1.7;letter-spacing:-.005em}
 
 @media (max-width:360px){
-  .wrap{padding:0 12px 120px}
+  .wrap{padding:0 12px 116px}
   .card{padding:16px}
   .brand .t{font-size:15px}
-  .brand .logo{width:34px;height:34px;font-size:16px}
-  .w-name{font-size:23px}
+  .brand .logo{width:32px;height:32px}
+  .w-name{font-size:24px}
   .roomhead .code{font-size:25px}
+  .btn.small{padding:7px 9px;font-size:12px}
 }
 </style>
 </head>
@@ -439,7 +457,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo">🍽️</span>
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s6.2-5 6.2-9.8a6.2 6.2 0 1 0-12.4 0c0 4.8 6.2 9.8 6.2 9.8Z"/><circle cx="12" cy="10.2" r="2.2"/></svg></span>
     <div>
       <div class="t">런치 피커</div>
       <div class="sub">LUNCH PICKER</div>
@@ -448,7 +466,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   <div class="topright">
     <span class="roomchip" id="roomChip" hidden>----</span>
     <span class="dot" id="connDot" title="실시간 연결"></span>
-    <button class="iconbtn" id="soundBtn" title="사운드">🔊</button>
+    <button class="iconbtn" id="soundBtn" title="사운드" aria-label="사운드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.4 8.6H3.4v6.8h3L11 19V5Z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.4a8 8 0 0 1 0 11.2"/></svg></button>
   </div>
 </header>
 
@@ -456,24 +474,24 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
   <!-- 참여자 대기 -->
   <section class="card waitcard" id="waitCard" hidden>
-    <div class="big">🍳</div>
+    <div class="spinner" aria-hidden="true"></div>
     <b>진행자가 식당을 고르는 중…</b>
     <p>잠시만요, 주변 맛집을 불러오고 있어요.</p>
   </section>
 
   <!-- 위치·반경 설정 (진행자) -->
   <section class="card" id="setupCard" hidden>
-    <h2>📍 어디서 먹을까요?</h2>
+    <h2>어디서 먹을까요?</h2>
     <div class="locrow">
-      <button class="btn ghost gps" id="gpsBtn">🎯 내 위치</button>
+      <button class="btn ghost gps" id="gpsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3"/></svg>내 위치</button>
       <div class="searchbox">
         <input id="placeInput" type="text" placeholder="역 · 건물 · 주소 검색" autocomplete="off">
-        <button class="go" id="placeSearchBtn" title="검색">🔍</button>
+        <button class="go" id="placeSearchBtn" title="검색" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.6 15.6 4.2 4.2"/></svg></button>
       </div>
     </div>
     <div class="results" id="searchResults"></div>
     <div class="chips" id="presets"></div>
-    <div class="loclabel" id="locLabel"><span class="pin">📌</span><span id="locText">위치를 먼저 골라 주세요</span></div>
+    <div class="loclabel" id="locLabel"><span class="locpin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s6.2-5 6.2-9.8a6.2 6.2 0 1 0-12.4 0c0 4.8 6.2 9.8 6.2 9.8Z"/><circle cx="12" cy="10.2" r="2.2"/></svg></span><span id="locText">위치를 먼저 골라 주세요</span></div>
     <div class="segrow">
       <span class="label">반경</span>
       <div class="seg" id="radiusSeg">
@@ -482,7 +500,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         <button data-r="1000">1km</button>
       </div>
     </div>
-    <button class="btn primary big" id="loadBtn" style="margin-top:16px">🍽️ 근처 식당 불러오기</button>
+    <button class="btn primary big" id="loadBtn" style="margin-top:16px">근처 식당 불러오기</button>
     <p class="hint" id="loadHint">카카오 지도 데이터로 반경 안 음식점을 최대 45곳까지 가져와요.</p>
   </section>
 
@@ -497,23 +515,23 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       <div class="people" id="people"></div>
     </div>
     <div class="copyrow">
-      <button class="btn small" id="copyJoin">🔗 참여 링크</button>
-      <button class="btn small" id="shareBtn">📤 공유</button>
-      <button class="btn small" id="copyHost" hidden>👑 진행자 링크</button>
-      <button class="btn small" id="editLocBtn" hidden>📍 위치 바꾸기</button>
+      <button class="btn small" id="copyJoin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4 14.4 9.6"/><path d="m11.1 7.4 1.7-1.7a3.9 3.9 0 0 1 5.5 5.5l-1.7 1.7"/><path d="m12.9 16.6-1.7 1.7A3.9 3.9 0 0 1 5.7 12.8l1.7-1.7"/></svg>참여 링크</button>
+      <button class="btn small" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V4"/><path d="m8.2 7.8 3.8-3.6 3.8 3.6"/><path d="M5 13.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-5.5"/></svg>공유</button>
+      <button class="btn small" id="copyHost" hidden>진행자 링크</button>
+      <button class="btn small" id="editLocBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4s6.2-5 6.2-9.8a6.2 6.2 0 1 0-12.4 0c0 4.8 6.2 9.8 6.2 9.8Z"/><circle cx="12" cy="10.2" r="2.2"/></svg>위치 바꾸기</button>
     </div>
   </section>
 
   <!-- 카테고리 소거 -->
   <section class="card" id="catCard" hidden>
-    <h2>🚫 오늘은 이건 빼자</h2>
+    <h2>오늘은 이건 빼자</h2>
     <div class="chips" id="catChips"></div>
     <p class="hint">탭한 메뉴는 나만의 기준으로 빠져요. 방 사람들 화면에 바로 반영됩니다.</p>
   </section>
 
   <!-- 오늘의 조건 · 추천 덱 -->
   <section class="card" id="prefCard" hidden>
-    <h2>🎛️ 오늘의 조건</h2>
+    <h2>오늘의 조건</h2>
     <p class="hint" id="condHint" style="margin-top:6px">도보·기분으로 추천 10곳을 좁혀요. 인원·시간은 예약 문구에 쓰여요.</p>
     <div class="frow">
       <span class="fl">인원</span>
@@ -528,7 +546,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       <div class="fchips" id="moodChips"></div>
     </div>
     <div class="deckhead">
-      <b>🍽️ 오늘의 추천</b>
+      <b>오늘의 추천</b>
       <div style="display:flex;align-items:center;gap:8px">
         <span class="dc" id="deckCount">0곳</span>
         <button class="linkbtn" id="deckAllBtn">전체 보기</button>
@@ -546,8 +564,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   <!-- 룰렛 -->
   <section class="card stage" id="stageCard" hidden>
     <div class="modeseg" id="modeSeg">
-      <button data-m="map" class="on">🗺️ 지도 추첨</button>
-      <button data-m="wheel">🎡 룰렛</button>
+      <button data-m="map" class="on">지도에서 추첨</button>
+      <button data-m="wheel">룰렛</button>
     </div>
     <div class="stagehead">
       <b id="poolLabel">지도 준비 완료</b>
@@ -556,10 +574,10 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     <div class="mapwrap" id="mapWrap" hidden>
       <div id="mapBox"></div>
       <div class="mapbanner" id="mapBanner">
-        <span class="mb-emoji" id="mbEmoji">🗺️</span>
+        <span class="mb-emoji" id="mbEmoji" aria-hidden="true"></span>
         <div class="mb-body">
           <div class="mb-name" id="mbName">후보 핀 준비 완료</div>
-          <div class="mb-meta" id="mbMeta">▶ START를 누르면 핀이 왓다갓다하다 멈춰요</div>
+          <div class="mb-meta" id="mbMeta">시작을 누르면 핀이 오가다 멈춰요</div>
         </div>
       </div>
     </div>
@@ -567,7 +585,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       <canvas id="wheel"></canvas>
     </div>
     <div class="startbar">
-      <button class="btn start" id="spinBtn">▶ START</button>
+      <button class="btn start" id="spinBtn">시작하기</button>
     </div>
     <div class="stagefoot">
       <span id="fxNote">후보 0곳</span>
@@ -577,7 +595,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
   <!-- 우승 -->
   <section class="winner" id="winnerCard" hidden>
-    <div class="w-eyebrow">🎉 오늘의 점심</div>
+    <div class="w-eyebrow">오늘의 점심</div>
     <div class="w-badges" id="wMeta"></div>
     <div class="w-name" id="wName">-</div>
     <div class="w-addr" id="wAddr"></div>
@@ -588,12 +606,12 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     </div>
 
     <div class="w-actions">
-      <button class="btn phone" id="wPhoneBtn">📞 예약하기 · 번호 띄우기</button>
+      <button class="btn phone" id="wPhoneBtn">예약하기 · 번호 보기</button>
       <div class="phonebox" id="wPhoneBox" hidden>
         <div class="pb-num" id="wPhoneNum"></div>
         <div class="pb-row">
-          <a class="btn tel" id="wTel">📞 바로 통화</a>
-          <button class="btn ghost" id="wCopyPhone">📋 번호 복사</button>
+          <a class="btn tel" id="wTel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.6h2.3l1.6 3.8-1.9 1.4a11.4 11.4 0 0 0 6 6l1.4-1.9 3.8 1.6v2.3a2 2 0 0 1-2.2 2A16.4 16.4 0 0 1 4.6 5.8a2 2 0 0 1 2-2.2Z"/></svg>바로 통화</a>
+          <button class="btn ghost" id="wCopyPhone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15.4 6.3A2.3 2.3 0 0 0 13.1 4H5.8A1.8 1.8 0 0 0 4 5.8v7.3a2.3 2.3 0 0 0 2.3 2.3"/></svg>번호 복사</button>
         </div>
         <div class="pb-row">
           <a class="btn nv" id="wNaver" target="_blank" rel="noopener">네이버 지도</a>
@@ -601,24 +619,24 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         </div>
         <div class="pb-note" id="wPhoneNote">전화가 없으면 네이버 지도에서 예약 여부를 확인해요</div>
       </div>
-      <button class="btn pickle" id="wPickleBtn">🥒 피클에게 전화 시키기</button>
+      <button class="btn pickle" id="wPickleBtn">피클에게 전화 맡기기</button>
       <p class="ahint">피클 채팅에 붙여넣기만 하면 피클이 대신 전화해요</p>
-      <button class="btn shout" id="wShoutBtn">📢 팀 집합 공지 복사</button>
+      <button class="btn shout" id="wShoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3a1.5 1.5 0 0 0 1.5 1.5H8l7 3.5V6L8 9.5H5.5A1.5 1.5 0 0 0 4 11Z"/><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>팀 공지 복사</button>
     </div>
 
     <div class="fb">
       <span class="fl2">오늘 어땠어요?</span>
-      <button class="fbp" data-fb="like">👍 또 갈래요</button>
-      <button class="fbp" data-fb="never">🚫 다신 안 감</button>
+      <button class="fbp" data-fb="like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 20.2V10l4.1-6.1a1.6 1.6 0 0 1 2.9 1v4.6h4.3a1.8 1.8 0 0 1 1.8 2.1l-1 6.5a2 2 0 0 1-2 1.7H7.4Z"/><path d="M7.4 10H4.6v10.2h2.8"/></svg>또 갈래요</button>
+      <button class="fbp" data-fb="never"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="m6.4 6.4 11.2 11.2"/></svg>다신 안 감</button>
     </div>
 
-    <button class="btn ghost" id="redrawBtn" hidden>🎲 한 번 더 돌리기 (1회)</button>
+    <button class="btn ghost" id="redrawBtn" hidden>한 번 더 돌리기 (1회)</button>
   </section>
 
   <!-- 식당 리스트 -->
   <section class="card" id="listCard" hidden>
     <div class="sec-title">
-      <h2>🍱 주변 식당<span class="cnt" id="listCount"></span></h2>
+      <h2>주변 식당<span class="cnt" id="listCount"></span></h2>
       <div class="tabs" id="tabs">
         <button data-f="all" class="on">전체</button>
         <button data-f="alive">생존</button>
@@ -645,7 +663,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     <div class="eyebrow">LUNCH PICKER</div>
     <h2 id="gateTitle">이름 정하고 입장</h2>
     <p class="sub" id="gateDesc">이름은 이 방의 참여자 목록과 리액션에만 쓰여요.</p>
-    <input id="gateInput" type="text" maxlength="20" placeholder="이름 (예: 종구)" autocomplete="name">
+    <input id="gateInput" type="text" maxlength="20" placeholder="이름 또는 닉네임" autocomplete="name">
     <button class="btn primary big" id="gateBtn">입장하기</button>
     <p class="note" id="gateNote"></p>
   </div>
@@ -656,7 +674,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     <div class="eyebrow">LUNCH PICKER</div>
     <h2>오늘 점심, 지도에서 뽑아요</h2>
     <p class="sub">방을 만들고 팀원을 부르면, 다 같이 싫은 메뉴를 빼고 남은 곳에서 핀을 돌려요.</p>
-    <button class="btn primary big" id="createBtn">🏠 방 만들기</button>
+    <button class="btn primary big" id="createBtn">방 만들기</button>
     <div class="joinrow">
       <input id="joinCode" type="text" maxlength="4" placeholder="CODE">
       <button class="btn" id="joinBtn">입장</button>
@@ -689,22 +707,22 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   var COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000;   // 최근 먹은 곳 3일 제외
 
   var CATS = [
-    { id: "한식",     emoji: "🍚", match: ["한식"] },
-    { id: "중식",     emoji: "🥟", match: ["중식", "중국"] },
-    { id: "일식",     emoji: "🍣", match: ["일식", "일본", "초밥", "스시", "라멘", "돈까스", "덮밥", "우동"] },
-    { id: "양식",     emoji: "🍝", match: ["양식", "이탈리안", "프렌치", "스테이크", "피자", "브런치", "멕시칸"] },
-    { id: "분식",     emoji: "🍢", match: ["분식"] },
-    { id: "아시안",   emoji: "🍜", match: ["아시아", "베트남", "태국", "인도", "쌀국수", "카레", "동남아", "중동"] },
-    { id: "패스트푸드", emoji: "🍔", match: ["패스트푸드", "햄버거", "버거"] },
-    { id: "샐러드",   emoji: "🥗", match: ["샐러드", "포케"] },
-    { id: "국밥",     emoji: "🍲", match: ["국밥", "해장", "순대", "감자탕", "곰탕", "설렁탕"] }
+    { id: "한식",      match: ["한식"] },
+    { id: "중식",      match: ["중식", "중국"] },
+    { id: "일식",      match: ["일식", "일본", "초밥", "스시", "라멘", "돈까스", "덮밥", "우동"] },
+    { id: "양식",      match: ["양식", "이탈리안", "프렌치", "스테이크", "피자", "브런치", "멕시칸"] },
+    { id: "분식",      match: ["분식"] },
+    { id: "아시안",    match: ["아시아", "베트남", "태국", "인도", "쌀국수", "카레", "동남아", "중동"] },
+    { id: "패스트푸드", match: ["패스트푸드", "햄버거", "버거"] },
+    { id: "샐러드",    match: ["샐러드", "포케"] },
+    { id: "국밥",      match: ["국밥", "해장", "순대", "감자탕", "곰탕", "설렁탕"] }
   ];
 
   // 오늘의 기분 필터 — 카테고리와 이름·업종 키워드로 매칭
   var MOODS = {
-    quick: { label: "⚡ 빠른 한끼", cats: ["분식", "패스트푸드", "국밥"], kw: /김밥|분식|버거|햄버거|토스트|샌드위치|국밥|칼국수|우동|라면|라멘|덮밥|백반|돈까스|만두|김치찌개|제육/ },
-    soup:  { label: "🍲 국물·따뜻한", cats: ["국밥", "한식", "아시안"], kw: /국밥|칼국수|우동|라멘|라면|찌개|탕|곰탕|설렁탕|감자탕|순대|국수|냉면|마라|샤브|전골|해장|삼계탕|불고기|찜|탕/ },
-    light: { label: "🥗 가볍게", cats: ["샐러드", "일식", "양식"], kw: /샐러드|포케|샌드위치|브런치|초밥|스시|김밥|파스타|쌀국수|베이글|토스트|롤|덮밥/ }
+    quick: { label: "빠른 한끼", cats: ["분식", "패스트푸드", "국밥"], kw: /김밥|분식|버거|햄버거|토스트|샌드위치|국밥|칼국수|우동|라면|라멘|덮밥|백반|돈까스|만두|김치찌개|제육/ },
+    soup:  { label: "국물·따뜻한", cats: ["국밥", "한식", "아시안"], kw: /국밥|칼국수|우동|라멘|라면|찌개|탕|곰탕|설렁탕|감자탕|순대|국수|냉면|마라|샤브|전골|해장|삼계탕|불고기|찜|탕/ },
+    light: { label: "가볍게", cats: ["샐러드", "일식", "양식"], kw: /샐러드|포케|샌드위치|브런치|초밥|스시|김밥|파스타|쌀국수|베이글|토스트|롤|덮밥/ }
   };
 
   var PRESETS = [
@@ -716,7 +734,17 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     { label: "광화문", q: "광화문역", lat: 37.571026, lng: 126.976669 }
   ];
 
-  var WHEEL_COLORS = ["#FFB3A7", "#A9D6FF", "#9FE3C4", "#FFD79A", "#C9B8FF", "#FFC2D6", "#B7E4F9", "#F6DEA6", "#BFE7C8", "#FFCBA4"];
+  var WHEEL_COLORS = ["#FFFFFF", "#F1F3F6"];
+  var CONFETTI_COLORS = ["#191F28", "#FF5A36", "#B7C0CA", "#8B95A1", "#E3E6EA"];
+
+  // 화면 아이콘 (1.5~1.7px 스트로크, currentColor)
+  var ICON = {
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4.5 6 2 5-2v13l-5 2-6-2-5 2v-13l5-2Z"/><path d="M9 4.5v13M15 6.5v13"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20.5V4"/><path d="M5.5 4.6h11.3l-2.2 3.6 2.2 3.6H5.5"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="7.4"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.4 8.6H3.4v6.8h3L11 19V5Z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.4a8 8 0 0 1 0 11.2"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.4 8.6H3.4v6.8h3L11 19V5Z"/><path d="m15.6 9.8 4.4 4.4M20 9.8l-4.4 4.4"/></svg>'
+  };
 
   // 지도 스패트라이트 점프 간격(ms) — 빠르게 시작해 감속
   var SPOT_DELAYS = [75, 75, 90, 105, 125, 145, 175, 205, 240, 285, 335, 390, 450, 510, 570, 630];
@@ -915,7 +943,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
         vy: -6 - Math.random() * 11,
         g: 0.24 + Math.random() * 0.16,
         s: 3 + Math.random() * 6,
-        c: WHEEL_COLORS[(Math.random() * WHEEL_COLORS.length) | 0],
+        c: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
         rot: Math.random() * 6.28,
         vr: (Math.random() - 0.5) * 0.4,
         life: 1
@@ -1174,7 +1202,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var list = roster();
     el.people.innerHTML = list.map(function (p) {
       return '<span class="pchip' + (p.role === "host" ? " host" : "") + (p.id === S.myId ? " me" : "") + '">' +
-        '<span class="live"></span>' + esc(p.name) + (p.role === "host" ? " 👑" : "") + '</span>';
+        '<span class="live"></span>' + esc(p.name) + (p.role === "host" ? ' <span class="hosttag">진행자</span>' : '') + '</span>';
     }).join("");
   }
 
@@ -1359,7 +1387,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     autoLoc.started = true;
     autoLoc.running = true;
     el.loadBtn.disabled = true;
-    autoLocStatus("📡 근처 주요 역을 찾는 중…");
+    autoLocStatus("근처 주요 역을 찾는 중…");
 
     function settle(apply) {
       if (autoLoc.settled) return;
@@ -1385,7 +1413,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       if (autoLoc.settled) return;
       var lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
       if (!lat || !lng) { fallback("위치를 읽지 못해 교대역에서 시작할게요"); return; }
-      autoLocStatus("📡 1km 안 역을 확인하는 중…");
+      autoLocStatus("1km 안 역을 확인하는 중…");
       nearestStation(lat, lng).then(function (st) {
         if (autoLoc.settled) return;
         if (st) {
@@ -1418,7 +1446,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   /* ================================================================== */
   function renderPresets() {
     el.presets.innerHTML = PRESETS.map(function (p, i) {
-      return '<button class="chip" data-preset="' + i + '">📍 ' + esc(p.label) + '</button>';
+      return '<button class="chip" data-preset="' + i + '">' + esc(p.label) + '</button>';
     }).join("");
   }
 
@@ -1481,7 +1509,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   function loadRestaurants() {
     if (!S.center) { toast("위치를 먼저 골라 주세요"); return; }
     el.loadBtn.disabled = true;
-    el.loadBtn.textContent = "🍳 주변 맛집 찾는 중…";
+    el.loadBtn.textContent = "주변 식당 찾는 중…";
     el.loadHint.textContent = "카카오 지도에서 반경 " + S.radius + "m 음식점을 가져오고 있어요.";
     categorySearch(S.center.lat, S.center.lng, S.radius).then(function (list) {
       var seen = {};
@@ -1497,7 +1525,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       if (!out.length) {
         el.loadHint.textContent = "이 반경에는 음식점이 없어요. 반경을 넓히거나 다른 위치로 옮겨 보세요.";
         el.loadBtn.disabled = false;
-        el.loadBtn.textContent = "🍽️ 근처 식당 불러오기";
+        el.loadBtn.textContent = "근처 식당 불러오기";
         return;
       }
       S.restaurants = out;
@@ -1506,7 +1534,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       S.winner = null;
       S.redrawUsed = false;
       el.loadBtn.disabled = false;
-      el.loadBtn.textContent = "🔄 이 위치로 다시 불러오기";
+      el.loadBtn.textContent = "이 위치로 다시 불러오기";
       el.loadHint.textContent = "카카오 지도 데이터로 반경 안 음식점을 최대 45곳까지 가져와요.";
       if (S.mode === "host") publishState();
       renderAll();
@@ -1518,7 +1546,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       }, 200);
     }).catch(function (e) {
       el.loadBtn.disabled = false;
-      el.loadBtn.textContent = "🍽️ 근처 식당 불러오기";
+      el.loadBtn.textContent = "근처 식당 불러오기";
       el.loadHint.textContent = "";
       el.searchResults.innerHTML = '<div class="errbox">식당을 불러오지 못했어요. 카카오 지도 연결을 확인하고 다시 시도해 주세요.</div>';
     });
@@ -1809,12 +1837,12 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
           var walk = Math.max(1, Math.round(r.dist / 75));
           var tags = "";
           if (rows.revival) tags += '<span class="tagx rev2">부활</span>';
-          if (x.liked) tags += '<span class="tagx like">♥ 또 갈래요</span>';
+          if (x.liked) tags += '<span class="tagx like">또 갈래요</span>';
           return '<div class="dk' + (x.mine ? " gone" : "") + '">' +
             '<span class="dk-i">' + (i + 1) + '</span>' +
             '<div class="dk-m">' +
               '<div class="dk-n"><em>' + esc(r.name) + '</em>' + tags + '</div>' +
-              '<div class="dk-s">' + esc((r.cats || []).join(" · ")) + ' · 🚶 ' + walk + '분 ' + r.dist + 'm</div>' +
+              '<div class="dk-s">' + esc((r.cats || []).join(" · ")) + ' · 도보 ' + walk + '분 · ' + r.dist + 'm</div>' +
             '</div>' +
             '<button class="vbtn' + (x.mine ? " on" : "") + '" data-dkb="' + esc(r.id) + '">' + (x.mine ? "복구" : "빼기") + '</button>' +
           '</div>';
@@ -1845,7 +1873,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       else if (x.pk === "recent") items.push({ id: x.r.id, name: x.r.name, kind: "최근 먹음", act: "unblock" });
     });
     rows.rows.forEach(function (x) {
-      if (x.liked) items.push({ id: x.r.id, name: x.r.name, kind: "♥ 또 갈래요", act: "unlike" });
+      if (x.liked) items.push({ id: x.r.id, name: x.r.name, kind: "또 갈래요", act: "unlike" });
     });
     if (!items.length) {
       el.prefPanel.innerHTML = '<div class="pi"><span class="pn">저장된 취향이 아직 없어요</span></div>';
@@ -1879,7 +1907,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var counts = catCounts();
     var me = S.vetos.get(S.myId) || { cats: new Set(), rest: new Set() };
     var list = CATS.slice();
-    if (counts["기타"]) list.push({ id: "기타", emoji: "🍴", match: [] });
+    if (counts["기타"]) list.push({ id: "기타", match: [] });
     var sig = list.map(function (c) { return c.id + ":" + (counts[c.id] || 0) + ":" + (me.cats.has(c.id) ? 1 : 0); }).join(",");
     if (sig === lastCatSig) return;
     lastCatSig = sig;
@@ -1887,7 +1915,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       var on = me.cats.has(c.id);
       var n = counts[c.id];
       return '<button class="chip' + (on ? " on" : "") + '" data-cat="' + esc(c.id) + '">' +
-        c.emoji + " " + esc(c.id) + (n ? '<span class="n">' + n + "</span>" : "") + "</button>";
+        esc(c.id) + (n ? '<span class="n">' + n + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -1897,22 +1925,22 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var survivors = rows.survivors.length;    el.listCount.textContent = "후보 " + rows.rows.length + "곳 · 생존 " + survivors + "곳";
     el.poolCount.textContent = "생존 " + survivors + "/" + rows.rows.length;
     el.poolLabel.textContent = rows.revival
-      ? "😱 전부 소거됨 · 부활 후보 3곳"
-      : (rows.filtersOn ? "🎛️ 조건 후보 " + rows.pool.length + "곳"
+      ? "전부 소거됨 · 부활 후보 3곳"
+      : (rows.filtersOn ? "조건 후보 " + rows.pool.length + "곳"
         : (S.drawMode === "map" ? "지도 후보 " : "룰렛 후보 ") + rows.pool.length + "곳");
     el.aliveNote.innerHTML = rows.revival
       ? '<span class="revivetip">비토 적은 3곳 자동 부활</span>'
       : "생존 " + survivors + "곳";
     el.fxNote.textContent = "참여 " + Math.max(1, roster().length) + "명 · 후보 " + rows.rows.length + "곳";
-    el.spinBtn.textContent = "▶ START";
+    el.spinBtn.textContent = "시작하기";
     el.spinBtn.disabled = rows.pool.length < 1 || S.spinning;
     if (S.spinning) {
-      el.spinBtn.textContent = S.drawMode === "map" ? "🗺️ 핀 잡는 중…" : "🎡 도는 중…";
+      el.spinBtn.textContent = "뽑는 중…";
       el.spinBtn.disabled = true;
     }
     el.redrawBtn.hidden = !(S.mode === "host" && S.winner);
     el.redrawBtn.disabled = S.redrawUsed;
-    el.redrawBtn.textContent = S.redrawUsed ? "🎲 재추첨 사용 완료" : "🎲 한 번 더 돌리기 (1회)";
+    el.redrawBtn.textContent = S.redrawUsed ? "재추첨 사용 완료" : "한 번 더 돌리기 (1회)";
 
     var list = rows.rows.slice();
     if (S.tab === "alive") list = list.filter(function (x) { return !x.out; });
@@ -1934,7 +1962,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       else if (x.pk === "never") badge = '<span class="out">다신 안 감</span>';
       else if (x.pk === "recent") badge = '<span class="out">최근 먹음</span>';
       else if (x.out) badge = '<span class="out">뺌</span>';
-      if (x.liked) badge += '<span class="tagx like">♥</span>';
+      if (x.liked) badge += '<span class="tagx like">찜</span>';
       var vetoers = x.others;
       var mine = x.mine;
       var whoText = vetoers.length
@@ -1971,8 +1999,8 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var walk = Math.max(1, Math.round((w.dist || 0) / 75));
     var badges = [];
     (w.cats || []).forEach(function (c) { badges.push('<span class="badge">' + esc(c) + '</span>'); });
-    if (w.dist) badges.push('<span class="badge walk">🚶 도보 ' + walk + '분</span>');
-    if (w.phone) badges.push('<span class="badge">📞 ' + esc(w.phone) + '</span>');
+    if (w.dist) badges.push('<span class="badge walk">도보 ' + walk + '분</span>');
+    if (w.phone) badges.push('<span class="badge">전화 ' + esc(w.phone) + '</span>');
     el.wMeta.innerHTML = badges.join("");
     el.wAddr.textContent = w.addr || "";
     el.wNaver.href = naverLink(w);
@@ -1992,7 +2020,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       el.wPhoneNote.textContent = "네이버 지도에서 번호를 확인하고 예약 여부도 같이 봐 주세요";
     }
     el.wPhoneBox.hidden = !S.phoneOpen;
-    el.wPhoneBtn.textContent = S.phoneOpen ? "📞 번호 접기" : "📞 예약하기 · 번호 띄우기";
+    el.wPhoneBtn.textContent = S.phoneOpen ? "번호 접기" : "예약하기 · 번호 보기";
 
     // 예약 정보 chips
     el.wParty.innerHTML = partyChipsHtml();
@@ -2008,7 +2036,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
 
     el.redrawBtn.hidden = !(S.mode === "host" && S.winner);
     el.redrawBtn.disabled = S.redrawUsed;
-    el.redrawBtn.textContent = S.redrawUsed ? "🎲 재추첨 사용 완료" : "🎲 한 번 더 돌리기 (1회)";
+    el.redrawBtn.textContent = S.redrawUsed ? "재추첨 사용 완료" : "한 번 더 돌리기 (1회)";
   }
 
   /* ================================================================== */
@@ -2106,7 +2134,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     var ll = new kakao.maps.LatLng(S.center.lat, S.center.lng);
     if (!M.centerOv) {
       M.centerOv = new kakao.maps.CustomOverlay({
-        position: ll, content: '<div class="cpin">📍</div>',
+        position: ll, content: '<div class="cpin"></div>',
         xAnchor: 0.5, yAnchor: 0.5, zIndex: 5, clickable: false
       });
     } else {
@@ -2178,13 +2206,13 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     el.mapBanner.classList.remove("live", "win");
     if (!rest) {
       var n = currentPool().length;
-      el.mbEmoji.textContent = "🗺️";
+      el.mbEmoji.innerHTML = ICON.map;
       el.mbName.textContent = n ? "후보 핀 " + n + "곳" : "후보 핀이 없어요";
-      el.mbMeta.textContent = n ? "▶ START를 누르면 핀이 왓다갓다하다 멈춰요" : "비토를 풀면 다시 뽑을 수 있어요";
+      el.mbMeta.textContent = n ? "시작을 누르면 핀이 오가다 멈춰요" : "비토를 풀면 다시 뽑을 수 있어요";
       return;
     }
     var walk = Math.max(1, Math.round((rest.dist || 0) / 75));
-    el.mbEmoji.textContent = mode === "win" ? "🎉" : "🎯";
+    el.mbEmoji.innerHTML = mode === "win" ? ICON.flag : ICON.target;
     el.mbName.textContent = rest.name;
     el.mbMeta.textContent = (rest.cats || []).join(" · ") + " · 도보 " + walk + "분";
     el.mapBanner.classList.add(mode === "win" ? "win" : "live");
@@ -2248,7 +2276,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     tryNo = tryNo || 0;
     S.spinning = true;
     el.spinBtn.disabled = true;
-    el.spinBtn.textContent = "🗺️ 핀 잡는 중…";
+    el.spinBtn.textContent = "뽑는 중…";
     if (!ensureMap()) {
       if (tryNo < 8) {
         setTimeout(function () { startMapSpot(seed, winnerKey, redraw, elapsed, tryNo + 1); }, 240);
@@ -2393,7 +2421,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     // 소프트 플레이트
     ctx.beginPath();
     ctx.arc(g.cx, g.cy, g.R + 9, 0, Math.PI * 2);
-    ctx.fillStyle = "#F7F9FB";
+    ctx.fillStyle = "#F7F8FA";
     ctx.fill();
 
     if (!n) {
@@ -2405,7 +2433,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       ctx.restore();
       ctx.fillStyle = "#8B95A1";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = "600 13.5px 'Pretendard',-apple-system,sans-serif";
+      ctx.font = "500 13px 'Pretendard Variable','Pretendard',-apple-system,sans-serif";
       ctx.fillText("식당을 불러오면 룰렛이 열려요", g.cx, g.cy);
       return;
     }
@@ -2421,11 +2449,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       ctx.moveTo(0, 0);
       ctx.arc(0, 0, g.R, a0, a1);
       ctx.closePath();
-      var base = WHEEL_COLORS[i % WHEEL_COLORS.length];
-      var rg = ctx.createRadialGradient(0, 0, g.R * 0.15, 0, 0, g.R);
-      rg.addColorStop(0, shade(base, 16));
-      rg.addColorStop(1, shade(base, -4));
-      ctx.fillStyle = rg;
+      ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
       ctx.fill();
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = n > 20 ? 1 : 2;
@@ -2440,7 +2464,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
       var fs = Math.max(9, Math.min(13, 170 / n + 2.5));
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#191F28";
-      ctx.font = "700 " + fs + "px 'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif";
+      ctx.font = "600 " + fs + "px 'Pretendard Variable','Pretendard',-apple-system,sans-serif";
       for (var j = 0; j < n; j++) {
         var mid = (j + 0.5) * seg;
         var name = wheelPool[j].r ? wheelPool[j].r.name : "";
@@ -2490,14 +2514,9 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     ctx.strokeStyle = "#EAEEF3";
     ctx.stroke();
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    if (n > 16) {
-      ctx.fillStyle = "#3182F6";
-      ctx.font = "800 " + Math.round(hubR * 0.62) + "px 'Pretendard',-apple-system,sans-serif";
-      ctx.fillText(n + "곳", g.cx, g.cy + 1);
-    } else {
-      ctx.font = Math.round(hubR * 0.95) + "px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
-      ctx.fillText("🍽️", g.cx, g.cy + 1);
-    }
+    ctx.fillStyle = "#191F28";
+    ctx.font = "600 " + Math.round(Math.min(hubR * 0.56, 14)) + "px 'Pretendard Variable','Pretendard',sans-serif";
+    ctx.fillText(n + "곳", g.cx, g.cy + 1);
 
     // 포인터
     ctx.save();
@@ -2572,7 +2591,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     S.spinning = true;
     spin = { from: wheelAngle, to: to, start: performance.now(), dur: dur || 4600, n: n, lastIdx: -1 };
     el.spinBtn.disabled = true;
-    el.spinBtn.textContent = "🎡 도는 중…";
+    el.spinBtn.textContent = "뽑는 중…";
     if (S.winner) { S.winner = null; renderWinner(); }
     unlockAudio();
   }
@@ -2689,7 +2708,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     setTimeout(publishVeto, 900);
     if (S.mode === "host") {
       if (!S.center && autoLoc.running) {
-        autoLocStatus("📡 근처 주요 역을 찾는 중…");
+        autoLocStatus("근처 주요 역을 찾는 중…");
         el.loadBtn.disabled = true;
       }
       if (!autoLoc.started) autoStartLocation();
@@ -2964,7 +2983,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
   });
   el.soundBtn.addEventListener("click", function () {
     S.sound = !S.sound;
-    el.soundBtn.textContent = S.sound ? "🔊" : "🔇";
+    el.soundBtn.innerHTML = S.sound ? ICON.sound : ICON.mute;
     if (S.sound) { unlockAudio(); clickSound(); }
   });
 
@@ -3005,6 +3024,7 @@ input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(4
     });
 
     setConn("off");
+    el.soundBtn.innerHTML = S.sound ? ICON.sound : ICON.mute;
     renderAll();
     requestAnimationFrame(frame);
 
